@@ -1,0 +1,35 @@
+name: Python SDK CI
+
+# 该工作流服务于「Python SDK 独立仓库」场景（仓库根 = openplatform-python）。
+# 作用：在多个 Python 版本上安装包并运行离线单元测试（零运行时依赖）。
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'python-sdk-v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: python-sdk-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: [ '3.9', '3.10', '3.11', '3.12', '3.13' ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v

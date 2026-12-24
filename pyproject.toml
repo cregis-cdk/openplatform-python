@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cregis-kit-openplatform"
+version = "0.1.0"
+description = "Cregis Custody OpenPlatform official Python SDK (server side): signing, HTTP, error model, callback verification and all business endpoints."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Cregis" }]
+keywords = ["cregis", "custody", "openplatform", "sdk", "api", "server-side"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/cregis-kit/openplatform-python"
+Repository = "https://github.com/cregis-kit/openplatform-python"
+Issues = "https://github.com/cregis-kit/openplatform-python/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cregis_kit_openplatform = ["py.typed"]
