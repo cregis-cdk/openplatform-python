@@ -1,35 +1,80 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cregis-cdk/.github/main/assets/logo-horizontal-white.svg">
+    <img src="https://raw.githubusercontent.com/cregis-cdk/.github/main/assets/logo-horizontal.svg" width="320" alt="Cregis CDK">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://cregis-cdk.github.io">官网</a> ·
+  <a href="https://github.com/cregis-cdk">GitHub 组织</a> ·
+  <a href="https://github.com/cregis-cdk/openplatform-python">Python SDK</a>
+</p>
+
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT"></a>
+  <a href="https://docs.python.org/3/"><img src="https://img.shields.io/badge/python-3.9%2B-3776AB.svg" alt="Python 3.9+"></a>
+  <a href="https://pypi.org/project/cregis-cdk-openplatform/"><img src="https://img.shields.io/badge/pypi-cregis--cdk--openplatform-blue.svg" alt="PyPI: cregis-cdk-openplatform"></a>
+</p>
+
 # Cregis OpenPlatform Python SDK
 
-Cregis 托管开放平台官方 Python SDK（服务端），覆盖 **OAuth 授权、财务单元（Treasury Unit）、地址管理、币种 / 资金控制 / 白名单、出金与归集、任务审批、商户 / 用户 / Board 管理、交易记录查询、回调验签** 全部 26 个业务接口。
+## 简介
 
-**当前版本：0.1.0**
+Cregis Custody OpenPlatform 的官方 Python SDK（服务端），发行包 `cregis-cdk-openplatform`，导入模块 `cregis_cdk_openplatform`，当前版本 `0.1.0`。覆盖 **OAuth 授权、商户 / 用户 / Board、财务单元（Treasury Unit）、地址管理、币种 / 资金控制 / 白名单、出金与归集、任务审批、交易记录查询、回调验签** 全部 26 个业务接口。
 
-**技术特性**
-
-- **零运行时依赖**：仅使用 Python 标准库（`urllib.request`、`hashlib`、`hmac`、`json`）
-- 支持 **Python >= 3.9**（本地开发使用 Python 3.15）
-- 自动签名：Basic（OAuth / 商户注册）与 Resource（业务接口，含 `authorizationId`）
-- 签名序列化与 Node.js / Java SDK 及网关校验逻辑完全一致（嵌套对象 / 数组内对象递归 key 排序）
-- 统一错误模型 `SDKError`，保留网关 / custody 业务码 `api_code`、`trace_id`、常量名 `api_constant` 与是否可重试
-- 全量 `TypedDict` 请求 / 响应类型定义（与接口 JSON 字段一一对应）
-- 回调验签：HMAC-SHA256 + `X-App-Id` 校验 + `X-Timestamp` 重放窗口
-- 可注入自定义 HTTP Transport（便于测试 / 代理）
-
----
+- **零运行时依赖**：仅使用 Python 标准库（`urllib.request`、`hashlib`、`hmac`、`json`、`secrets`）
+- **同步 HTTP**：基于标准库 `urllib.request`（零依赖）；回调验签另提供 `on_callback_async`
+- **自动签名**：Basic（OAuth / 未传 `authorization_id` 的商户注册）与 Resource（业务接口，携带 `authorizationId`）
+- **协议一致**：`business` 规范化（嵌套对象 / 数组内对象递归 key 排序、空值 / 数字处理）与 Node SDK、Java SDK 及网关校验逻辑一致
+- **统一错误模型**：`SDKError` 保留网关 / custody 业务码 `api_code`、`trace_id`、常量名 `api_constant`、分类与 `is_retryable`；内置 35 个 custody 业务码表
+- **回调验签**：HMAC-SHA256 + `X-App-Id` 校验 + `X-Timestamp` 重放窗口（常量时间比较）
+- **完整类型**：全量 `TypedDict` 请求 / 响应定义，随包提供 `py.typed`
+- **可注入 Transport**：自定义 `Transport` / `HttpClient` 便于测试、代理与重试
 
 ## 目录
 
+- [简介](#简介)
+- [环境要求](#环境要求)
 - [安装](#安装)
 - [快速开始](#快速开始)
 - [配置](#配置)
+  - [构造函数与配置项](#构造函数与配置项)
+  - [注入自定义 Transport](#注入自定义-transport)
 - [认证与签名](#认证与签名)
+  - [两类签名](#两类签名)
+  - [sortedBusinessJSON 序列化规则](#sortedbusinessjson-序列化规则)
+  - [请求头与版本](#请求头与版本)
+  - [可复用签名工具](#可复用签名工具)
 - [API Reference](#api-reference)
+  - [约定](#约定)
+  - [OAuth 授权](#oauth-授权)
+  - [商户 / 用户 / Board](#商户--用户--board)
+  - [财务单元 Treasury Unit](#财务单元-treasury-unit)
+  - [地址管理](#地址管理)
+  - [币种 / 资金控制 / 白名单](#币种--资金控制--白名单)
+  - [出金与归集](#出金与归集)
+  - [任务审批](#任务审批)
+  - [交易记录](#交易记录)
 - [回调验签](#回调验签)
+  - [使用 on_callback 验签](#使用-on_callback-验签)
+  - [底层 CallbackService](#底层-callbackservice)
 - [错误处理](#错误处理)
+  - [错误码映射](#错误码映射)
+  - [重试判断](#重试判断)
+  - [辅助函数与常量](#辅助函数与常量)
 - [数据类型](#数据类型)
-- [环境](#环境)
-- [与 Node / Java SDK 的差异与约定](#与-node--java-sdk-的差异与约定)
-- [开发与测试](#开发与测试)
+- [环境地址](#环境地址)
+- [相关链接](#相关链接)
+- [License](#license)
+
+---
+
+## 环境要求
+
+- Python >= 3.9（`pyproject.toml` 声明 `requires-python = ">=3.9"`）
+- 无第三方运行时依赖（`dependencies = []`）
+- 类型检查可选：随包提供 `py.typed`，mypy / pyright 可直接识别类型
 
 ---
 
@@ -39,81 +84,79 @@ Cregis 托管开放平台官方 Python SDK（服务端），覆盖 **OAuth 授�
 pip install cregis-cdk-openplatform
 ```
 
-从源码安装 / 本地开发：
+从源码安装（本地开发）：
 
 ```bash
 pip install .
 ```
 
-导入包名为 `cregis_cdk_openplatform`：
+发行包名 `cregis-cdk-openplatform`，导入模块名 `cregis_cdk_openplatform`：
 
 ```python
 from cregis_cdk_openplatform import CregisSDK
 ```
-
-要求 Python >= 3.9，无第三方运行时依赖。
 
 ---
 
 ## 快速开始
 
+完整流程：客户端初始化 → 获取授权 URL → 查询财务单元账户 → 发起出金 → 提交审批。
+
 ```python
-from cregis_cdk_openplatform import CregisSDK
+from cregis_cdk_openplatform import CregisSDK, SDKError
 
 sdk = CregisSDK(
-    base_url="https://custody-sit.cregis.ae/openplatform",  # SIT
-    app_id="your-app-id-uuid",
+    base_url="https://custody-sit.cregis.ae/openplatform",       # SIT
+    app_id="550e8400-e29b-41d4-a716-446655440000",              # 必须是 UUID
     app_secret="your-app-secret",
 )
 
-# 1. 获取授权地址，交给前端打开
-#    注意：当前网关把 permissions 序列化为 JSON，授权页却按逗号拆分，
-#    传入非空数组会导致授权页初始化失败，因此这里省略 permissions。
-result = sdk.get_authorization_url({
-    "state": "random-state-string",
-    "callback": "https://your-app.com/oauth/callback",
-})
-authorize_url = result["authorizeUrl"]
+try:
+    # 1. 获取授权 URL（Basic 签名），交给前端打开
+    auth = sdk.get_authorization_url({
+        "state": "random-state-string",
+        "callback": "https://your-app.com/oauth/callback",
+    })
+    print("open in browser:", auth["authorizeUrl"])
 
-# 2. 把 authorize_url 交给前端打开授权页
-#    用户授权成功后，授权页 / Web SDK 会把 authorizeId 返回给前端，请在你的后端保存
-authorize_id = "<authorizeId 由授权页返回，请在你的后端保存>"
+    # 2. 用户在授权页确认后，前端把授权记录 ID 回传给后端
+    #    后续业务接口统一以它作为 authorization_id（Resource 签名）
+    authorization_id = "your-authorization-id"
 
-# 3. 后续所有业务接口都使用 authorize_id（即 authorizationId）
-accounts = sdk.list_unit_account(authorize_id, 80)
-payin = next(a for a in accounts if a["type"] == "PAYIN")
+    # 3. 查询财务单元账户，找到出金账户
+    unit_id = 80
+    accounts = sdk.list_unit_account(authorization_id, unit_id)
+    payout_account = next(a for a in accounts if a["type"] == "PAYOUT")
 
-addresses = sdk.get_unit_address_by_account(
-    authorize_id,
-    payin["id"],
-    {
-        "unitId": 80,
-        "coinId": payin["coinId"],
-        "network": payin["network"],
-    },
-)
+    # 4. 发起出金：返回审批任务，task["taskId"] 用于后续提交审批
+    task = sdk.create_payout(authorization_id, {
+        "unitId": unit_id,
+        "fromAccountId": payout_account["id"],
+        "fromAddress": "<出金账户地址>",
+        "payTo": [{"to": "0x0000000000000000000000000000000000000001", "amount": 100}],
+        "coinId": payout_account["coinId"],
+        "network": payout_account["network"],
+        "orderId": "ORDER-20261224-001",
+        "merchantType": "NON_FINANCIAL_CORPORATE",
+    })
+    print("payout task:", task["taskId"], task["state"])
 
-# 4. 发起出金（返回审批任务，需签名后提交）
-task = sdk.create_payout(authorize_id, {
-    "unitId": 80,
-    "fromAccountId": payin["id"],
-    "fromAddress": "<出金地址>",
-    "payTo": [{"to": "0x0000000000000000000000000000000000000000", "amount": 100}],
-    "coinId": payin["coinId"],
-    "network": payin["network"],
-    "orderId": "ORDER-20261019-001",
-    "merchantType": "NON_FINANCIAL_CORPORATE",
-})
-
-sdk.submit_task(authorize_id, task["taskId"], {"confirmed": True})
+    # 5. 提交审批（confirmed=True 同意，False 拒绝）
+    sdk.submit_task(authorization_id, task["taskId"], {"confirmed": True})
+    print("task submitted")
+except SDKError as err:
+    print("SDK error:", err.code, err.api_code, err.trace_id, str(err))
 ```
 
-> **请求对象**是普通 `dict`（`TypedDict` 仅是静态类型提示，运行时就是 `dict`）。
-> 字段名与接口 JSON 保持一致（camelCase，如 `unitName`、`coinIds`、`payTo`），方法名与函数参数使用 snake_case（如 `authorization_id`、`cus_account_id`）。
+> **请求对象**是普通 `dict`（`TypedDict` 仅作静态类型提示，运行时就是 `dict`）。
+> 字段名与接口 JSON 保持一致（camelCase，如 `unitId`、`coinIds`、`payTo`），方法名与参数使用 snake_case（如 `authorization_id`、`cus_account_id`）。
+> `get_authorization_url` 返回 `{"authorizeUrl": ..., "expiresIn": ...}`（`expiresIn` 单位为秒）；`authorizeId` 由授权页 / Web SDK 返回给前端，请在后端保存为后续的 `authorization_id`。
 
 ---
 
 ## 配置
+
+### 构造函数与配置项
 
 `CregisSDK` 支持三种构造方式，任选其一：
 
@@ -123,44 +166,56 @@ from cregis_cdk_openplatform import CregisSDK, SDKConfig
 # 1) SDKConfig 对象
 sdk = CregisSDK(SDKConfig(
     base_url="https://custody-sit.cregis.ae/openplatform",
-    app_id="your-app-id-uuid",
+    app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
 ))
 
-# 2) 映射（snake_case 或 camelCase key 均可）
+# 2) 映射（snake_case 或 camelCase key 均可，未知 key 忽略）
 sdk = CregisSDK({
     "baseUrl": "https://custody-sit.cregis.ae/openplatform",
-    "appId": "your-app-id-uuid",
+    "appId": "550e8400-e29b-41d4-a716-446655440000",
     "appSecret": "your-app-secret",
 })
 
 # 3) 关键字参数
 sdk = CregisSDK(
     base_url="https://custody-sit.cregis.ae/openplatform",
-    app_id="your-app-id-uuid",
+    app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
     timeout=30,
+    debug=False,
 )
 ```
 
+`SDKConfig` 字段：
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |------|------|------|------|------|
-| `base_url` | `str` | 是 | — | 网关地址，如 `https://custody-sit.cregis.ae/openplatform`（末尾斜杠会被归一化） |
-| `app_id` | `str` | 是 | — | 应用 ID（UUID） |
+| `base_url` | `str` | 是 | — | 网关地址，如 `https://custody-sit.cregis.ae/openplatform`（末尾 `/` 自动归一化） |
+| `app_id` | `str` | 是 | — | 应用 ID（必须是合法 UUID） |
 | `app_secret` | `str` | 是 | — | 应用密钥 |
-| `timeout` | `float` | 否 | `30` | HTTP 请求超时，单位 **秒**（与 Node SDK 的毫秒不同） |
+| `timeout` | `float` | 否 | `30` | HTTP 请求超时，单位 **秒** |
 | `debug` | `bool` | 否 | `False` | 输出请求 / 回调验签调试日志（`logging` logger `cregis_cdk_openplatform`） |
-| `callback_timestamp_tolerance_ms` | `int` | 否 | `300000`（5 分钟） | 回调 `X-Timestamp` 允许的时钟偏差，单位毫秒；设为 `0` 关闭重放窗口校验 |
+| `callback_timestamp_tolerance_ms` | `int` | 否 | `300000`（5 分钟） | 回调 `X-Timestamp` 允许的时钟偏差（毫秒）；设为 `0` 关闭重放窗口校验 |
 
-无效配置会在构造时抛出 `SDKError`（`CONFIG_MISSING_BASE_URL` / `CONFIG_MISSING_APP_ID` / `CONFIG_MISSING_APP_SECRET` / `CONFIG_INVALID_APP_ID`）。
+`CregisSDK` 额外接受两个可选构造参数（仅关键字）：
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `transport` | `Transport` | 注入自定义 HTTP Transport（默认 `UrllibTransport()`） |
+| `http_client` | `HttpClient` | 直接注入完整 `HttpClient`（优先级高于 `transport`） |
+
+传入 `config` 时，关键字参数（`base_url` / `app_id` / `app_secret` / `timeout` / `debug` / `callback_timestamp_tolerance_ms`）会覆盖对应字段。
+
+无效配置在构造时抛出 `SDKError`：`CONFIG_MISSING_BASE_URL` / `CONFIG_MISSING_APP_ID` / `CONFIG_MISSING_APP_SECRET` / `CONFIG_INVALID_APP_ID`。
 
 ```python
-sdk.get_config()  # {"base_url": ..., "app_id": ..., "timeout": ..., "debug": ...}
+sdk.get_config()  # => {"base_url": ..., "app_id": ..., "timeout": ..., "debug": ...}
 ```
 
-`get_config()` 与 `repr(SDKConfig)` 永远不会暴露 `app_secret`。
+`get_config()` 与 `repr(SDKConfig)` 均不会暴露 `app_secret`。`sdk.http` 返回底层 `HttpClient`，`sdk.callback_service` 返回内置 `CallbackService`。
 
-### 注入自定义 Transport（测试 / 代理）
+### 注入自定义 Transport
 
 ```python
 from cregis_cdk_openplatform import CregisSDK, UrllibTransport
@@ -173,21 +228,24 @@ class MyTransport:
 
 sdk = CregisSDK(
     base_url="https://custody-sit.cregis.ae/openplatform",
-    app_id="your-app-id-uuid",
+    app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
-    transport=MyTransport(),          # 任意实现上述 request 方法的对象
+    transport=MyTransport(),
 )
 
 # 或使用自定义 urllib opener（代理、重试等）
 import urllib.request
-transport = UrllibTransport(opener=urllib.request.build_opener(urllib.request.ProxyHandler({...})))
+
+transport = UrllibTransport(
+    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+)
 ```
 
 ---
 
 ## 认证与签名
 
-SDK 会自动计算签名，无需手动处理。请求体格式固定为：
+SDK 自动计算签名，无需手动处理。请求体格式固定为：
 
 ```json
 {
@@ -206,80 +264,190 @@ SDK 会自动计算签名，无需手动处理。请求体格式固定为：
 
 | 场景 | 签名串 | 使用接口 |
 |------|--------|----------|
-| Basic | `MD5(appSecret + appId + timestamp + nonce + MD5(sortedBusinessJSON))` | OAuth（`get_authorization_url`）、未传 `authorization_id` 的 `register_merchant` |
-| Resource | `MD5(appSecret + appId + authorizationId + timestamp + nonce + MD5(sortedBusinessJSON))` | 所有业务接口、传入 `authorization_id` 的 `register_merchant` |
+| Basic | `MD5(appSecret + appId + timestamp + nonce + MD5(sortedBusinessJSON))` | `get_authorization_url`、未传 `authorization_id` 的 `register_merchant` |
+| Resource | `MD5(appSecret + appId + authorizationId + timestamp + nonce + MD5(sortedBusinessJSON))` | 其余全部业务接口、传入 `authorization_id` 的 `register_merchant` |
 
-### `sortedBusinessJSON` 序列化规则
+### sortedBusinessJSON 序列化规则
 
-与 Node SDK 的 `sortKeys` / Java SDK 的 `Signer.sortKeys` 以及网关校验逻辑保持一致：
+与 Node SDK 的 `sortKeys`、Java SDK 的 `Signer.sortKeys` 以及网关校验逻辑保持一致：
 
 1. **对象 key 递归按字典序排序**；数组元素顺序保留，但数组内的对象同样递归排序（含 `coinIds`、`primaryManager`、`payTo` 等对象数组）。
-2. **空值处理**：Python 只有 `None`，没有 `undefined`。对象属性中的 `None` 会被**丢弃**（等价于 Node 中 `undefined` / `null` 对象属性被丢弃）；数组中的 `None` 会变成 `{}`（与 Node `sortKeys(null) -> {}` 一致）。
-3. **数字**：整数型 `float`（如 `100.0`）规范化为 `100`；`NaN` / `inf` 输出 `null`，与 JS `JSON.stringify` 一致。
-4. **JSON 格式**：紧凑分隔符 `(",", ":")`，`ensure_ascii=False`（中文不转义），非 ASCII 字符保持原样。
+2. **空值处理**：Python 只有 `None`。对象属性中的 `None` 会被**丢弃**（等价 Node 中对象属性 `null` / `undefined` 被丢弃）；数组中的 `None` 变为 `{}`；顶层 `None` 视为 `{}`。
+3. **数字**：整数型 `float`（如 `100.0`）规范化为 `100`；`NaN` / `inf` 输出 `null`（与 JS `JSON.stringify` 一致）。
+4. **JSON 格式**：紧凑分隔符 `(",", ":")`，`ensure_ascii=False`（中文不转义）。
 
-> 回调载荷摘要的序列化（见[回调验签](#回调验签)）使用另一套规则：key 递归排序但**保留** `null` 值（与 Node 回调服务 `sortObjectKeys` 一致）。
+> 回调载荷摘要（见[回调验签](#回调验签)）使用另一套规则：key 递归排序但**保留** `None` 值（与 Node 回调服务 `sortObjectKeys` 一致）。
 
-### 其它
+### 请求头与版本
 
-- `timestamp` 为 Unix **秒**，网关容差 ±5 分钟；每次请求随机生成。
-- `nonce` 为 32 位随机字母数字（`secrets` 密码学安全随机数）。
-- 请求头：`Content-Type: application/json`、`Accept: application/json`、`User-Agent: github.com/cregis-cdk/openplatform-python/0.1.0 (python)`、`X-SDK-Name`、`X-SDK-Version: 0.1.0`、`X-SDK-Language: python`。
+SDK 自动附带以下请求头：
 
-### 可复用的签名工具
+| Header | 值 |
+|--------|----|
+| `Content-Type` | `application/json` |
+| `Accept` | `application/json` |
+| `User-Agent` | `github.com/cregis-cdk/openplatform-python/0.1.0 (python)` |
+| `X-SDK-Name` | `github.com/cregis-cdk/openplatform-python` |
+| `X-SDK-Version` | `0.1.0` |
+| `X-SDK-Language` | `python` |
+
+对应导出常量：`SDK_NAME`、`SDK_VERSION`、`SDK_LANGUAGE`、`USER_AGENT`。
+
+其他约定：
+
+- `timestamp` 为 Unix **秒**，网关容差 ±5 分钟；每次请求自动生成。
+- `nonce` 为 32 位随机字母数字（`secrets` 密码学安全随机数），每次请求随机生成。
+
+### 可复用签名工具
 
 ```python
 from cregis_cdk_openplatform import (
-    calculate_basic_signature, calculate_resource_signature,
-    build_basic_info, build_basic_info_with_authorization,
-    sort_keys, serialize_with_sorted_keys, md5, generate_nonce,
-    get_timestamp, is_valid_uuid, is_timestamp_valid, SignatureType,
+    calculate_basic_signature,
+    calculate_resource_signature,
+    build_basic_info,
+    build_basic_info_with_authorization,
+    sort_keys,
+    serialize_with_sorted_keys,
+    md5,
+    generate_nonce,
+    get_timestamp,
+    is_valid_uuid,
+    is_timestamp_valid,
+    SignatureType,
 )
 
 signature = calculate_basic_signature(
-    app_id="...", app_secret="...", timestamp=1742947200,
-    nonce="abc123def456", business={"key": "value"},
-)  # -> "ef2f001fc1afbd56b4008bef79bda694"
+    app_id="550e8400-e29b-41d4-a716-446655440000",
+    app_secret="your-app-secret",
+    timestamp=1742947200,
+    nonce="abc123def456",
+    business={"key": "value"},
+)
+print(signature)
 ```
+
+完整导出：`md5`、`generate_nonce`、`get_timestamp`、`is_valid_uuid`、`is_timestamp_valid`、`sort_keys`、`sort_object_keys`、`serialize_with_sorted_keys`、`serialize_sorted_json`、`calculate_basic_signature`、`calculate_resource_signature`、`build_basic_info`、`build_basic_info_with_authorization`、`SignatureType`（`BASIC` / `RESOURCE`）。
 
 ---
 
 ## API Reference
 
-所有接口均以 `POST` 调用（SDK 自动拼接 `/api/thirdparty/...`，`base_url` 不要带尾部路径）。
+### 约定
 
-| 方法 | 路径 | 签名 | 返回 |
+- 所有接口均为 `POST`，SDK 自动拼接 `/api/thirdparty/...` 路径；`base_url` 不要带尾部路径。
+- 除 `get_authorization_url` 外，方法的第一个参数均为 `authorization_id`（授权记录 ID，即前端拿到的 `authorizeId`）。
+- 返回值为网关响应信封解包后的 `data`；`PaginatedResponse` 形如 `{records, total, current, size, pages?, orders?}`。
+- 请求参数为普通 `dict`（`TypedDict` 仅作静态类型提示），字段名与接口 JSON 一致（camelCase）。
+
+### OAuth 授权
+
+| 方法 | 接口 | 签名 | 返回 |
 |------|------|------|------|
 | `get_authorization_url(params)` | `/api/thirdparty/oauth/authorizeUrl` | Basic | `GetAuthorizationUrlResult` |
-| `create_treasury_unit(authorization_id, request)` | `/api/thirdparty/treasury/create` | Resource | `TreasuryUnit` |
-| `create_custom_unit(authorization_id, request)` | `/api/thirdparty/treasury/create-custom` | Resource | `TreasuryUnit` |
-| `list_treasury_units(authorization_id, options=None)` | `/api/thirdparty/treasury/list` | Resource | `List[TreasuryUnit]`（不分页包装） |
-| `get_treasury_unit_address(authorization_id, request)` | `/api/thirdparty/treasury/address` | Resource | `PaginatedResponse[ProjectUnitAccountAddress]` |
-| `get_unit_address_by_account(authorization_id, cus_account_id, request=None)` | `/api/thirdparty/treasury/address-by-account/{cusAccountId}` | Resource | `PaginatedResponse[ProjectUnitAccountAddress]` |
-| `pooling(authorization_id, request)` | `/api/thirdparty/treasury/pooling` | Resource | `ProjectUnitTransferOutOrder` |
-| `list_unit_account(authorization_id, unit_id)` | `/api/thirdparty/treasury/list-unit-account/{unitId}` | Resource | `List[UnitAccount]` |
-| `create_unit_address(authorization_id, request)` | `/api/thirdparty/treasury/create-unit-address/{unitId}/{accountType}/{network}/{coinId}/{number}` | Resource | `List[AccountAddressVO]` |
-| `create_unit_address_by_account(authorization_id, cus_account_id, number)` | `/api/thirdparty/treasury/create-unit-address-by-account/{cusAccountId}/{number}` | Resource | `List[AccountAddressVO]` |
+
+- `params`（`GetAuthorizationUrlRequest`，全部可选）可包含 `permissions`（申请权限，如 `["read"]`）、`state`（防 CSRF 状态值）、`callback`（授权完成后的回调通知地址）、`token`（自定义业务 token，用于身份映射）；`redirectUri` 已废弃且不会被发送。
+- 返回 `{"authorizeUrl": ..., "expiresIn": ...}`（`expiresIn` 为秒）。`authorizeId` 由授权页 / Web SDK 返回给前端，请在后端保存为后续的 `authorization_id`。
+- `oauth/verify` 属于 Custody 回调网关内部接口，SDK 不提供。
+
+### 商户 / 用户 / Board
+
+| 方法 | 接口 | 签名 | 返回 |
+|------|------|------|------|
 | `register_merchant(request, authorization_id=None)` | `/api/thirdparty/merchant/register` | Basic（未传 `authorization_id`）/ Resource（传入） | `MerchantRegisterResult` |
 | `add_user(authorization_id, request)` | `/api/thirdparty/user/add` | Resource | `ConsoleUser` |
 | `init_board(authorization_id, request)` | `/api/thirdparty/board/init` | Resource | `MerchantBoard` |
 | `update_board(authorization_id, request)` | `/api/thirdparty/board/update` | Resource | `WCCIPCmdAuditTask` |
+
+- **`register_merchant(request, authorization_id=None)`**：
+  - **不传**（或传空字符串）：使用 Basic 签名，不需要 `authorizeId`；请求必填 `legalName`、`appId`。
+  - **传入**：改用 Resource 签名并在 `basic.authorizationId` 中携带，网关按授权记录解析 `belongToResourceKey`。典型场景：把客户企业金库托管到该企业已开通的 **DEDICATED 企业 TEE 环境**时，只需传入该企业对应的 `authorization_id`；`MerchantRegisterRequest` 中没有 `envMode` / `hostEcode` 字段，也无需（也不能）自行指定，网关会剥离这类字段。
+  - 返回 `MerchantRegisterResult`（`ecode` / `vaultCode` / `authorizedId` / `alreadyExists` 等）。
+- `add_user` 请求必填 `email`、`password`，可选 `publicKey`、`ecode`、`role`。
+- `init_board` 请求必填 `guardians`、`threshold`，可选 `lang`、`note`。
+- `update_board` 走审批流，返回审批任务 `WCCIPCmdAuditTask`，不是更新后的 Board。
+
+### 财务单元 Treasury Unit
+
+| 方法 | 接口 | 签名 | 返回 |
+|------|------|------|------|
+| `create_treasury_unit(authorization_id, request)` | `/api/thirdparty/treasury/create` | Resource | `CreateTreasuryUnitResponse`（= `TreasuryUnit`） |
+| `create_custom_unit(authorization_id, request)` | `/api/thirdparty/treasury/create-custom` | Resource | `TreasuryUnit` |
+| `list_treasury_units(authorization_id, options=None)` | `/api/thirdparty/treasury/list` | Resource | `List[TreasuryUnit]` |
+| `list_unit_account(authorization_id, unit_id)` | `/api/thirdparty/treasury/list-unit-account/{unitId}` | Resource | `List[UnitAccount]` |
+
+- `create_treasury_unit` 请求必填 `unitName`、`businessScope`、`topology`、`coinIds`、`primaryManager`、`payoutManager`；`create_custom_unit` 必填 `unitName`、`coinIds`、`fundControls`。
+- `list_treasury_units` 的 `options` 为 `{pageSize?, pageNum?, sortFields?}`（`0` / 空值会被省略）；不传时发送空 `business` `{}`。
+- `list_unit_account` 的 `unit_id` 在路径中，签名 `business` 为 `{}`。
+
+### 地址管理
+
+| 方法 | 接口 | 签名 | 返回 |
+|------|------|------|------|
+| `get_treasury_unit_address(authorization_id, request)` | `/api/thirdparty/treasury/address` | Resource | `PaginatedResponse`（`ProjectUnitAccountAddress`） |
+| `get_unit_address_by_account(authorization_id, cus_account_id, request=None)` | `/api/thirdparty/treasury/address-by-account/{cusAccountId}` | Resource | `PaginatedResponse`（`ProjectUnitAccountAddress`） |
+| `create_unit_address(authorization_id, request)` | `/api/thirdparty/treasury/create-unit-address/{unitId}/{accountType}/{network}/{coinId}/{number}` | Resource | `List[AccountAddressVO]` |
+| `create_unit_address_by_account(authorization_id, cus_account_id, number)` | `/api/thirdparty/treasury/create-unit-address-by-account/{cusAccountId}/{number}` | Resource | `List[AccountAddressVO]` |
+
+- `GetUnitAddressRequest` 字段：`unitId`、`accountType`、`coinId`、`network`、`pageSize`、`pageNum`（全部可选）；`accountType + coinId + network` 建议一起传入，取值来自 `list_unit_account`。
+- `get_unit_address_by_account` 的 `request` 为 `None` 时发送空 `business` `{}`。
+- `create_unit_address` 必填 `unitId`、`accountType`、`network`、`coinId`、`number`；这些参数走路径（路径片段按 `encodeURIComponent` 规则编码），签名 `business` 为 `{}`。
+- `create_unit_address_by_account` 的 `number` 为新地址数量。
+
+```python
+addresses = sdk.get_unit_address_by_account(
+    authorization_id,
+    10001,
+    {"accountType": "PAYIN", "coinId": "USDT", "network": "TRC20"},
+)
+print(addresses["total"], addresses["records"])
+```
+
+### 币种 / 资金控制 / 白名单
+
+| 方法 | 接口 | 签名 | 返回 |
+|------|------|------|------|
 | `add_coins(authorization_id, request)` | `/api/thirdparty/treasury/add-coins` | Resource | `List[WCCIPCmdAuditTask]` |
 | `update_fund_control(authorization_id, request)` | `/api/thirdparty/treasury/fund-control-update` | Resource | `WCCIPCmdAuditTask` |
 | `update_whitelist(authorization_id, request)` | `/api/thirdparty/treasury/whitelist-update` | Resource | `WCCIPCmdAuditTask` |
+
+- `add_coins` 必填 `treasuryUnitId`、`coinIds`；可选 `accountFundControls`、`note`。
+- `update_fund_control` 必填 `cusAccountId`、`treasuryUnitId`、`fundControls`；可选 `businessId`、`note`。
+- `update_whitelist` 必填 `treasuryUnitId`、`cusAccountId`；可选 `addItems`、`removeItems`、`allowListEnabled`、`businessId`、`lang`、`note`。
+
+### 出金与归集
+
+| 方法 | 接口 | 签名 | 返回 |
+|------|------|------|------|
 | `create_payout(authorization_id, request)` | `/api/thirdparty/treasury/payout` | Resource | `WCCIPCmdAuditTask` |
-| `list_transfer_out_orders(authorization_id, options=None)` | `/api/thirdparty/treasury/transfer-out-orders` | Resource | `PaginatedResponse[ProjectUnitTransferOutOrder]` |
-| `list_transfer_in_orders(authorization_id, options=None)` | `/api/thirdparty/treasury/transfer-in-orders` | Resource | `PaginatedResponse[ProjectUnitTransferInOrder]` |
-| `submit_task(authorization_id, task_id, request)` | `/api/thirdparty/treasury/submit-task/{taskId}` | Resource | `None`（忽略响应 `data`） |
-| `list_tasks(authorization_id, options=None)` | `/api/thirdparty/treasury/tasks` | Resource | `PaginatedResponse[WCCIPCmdAuditTask]` |
-| `get_task_detail(authorization_id, query)` | `/api/thirdparty/task/detail` | Resource | `List[WCCIPCmdAuditTask]`（不分页包装） |
-| `list_activities(authorization_id, options=None)` | `/api/thirdparty/treasury/activities` | Resource | `PaginatedResponse[ProjectUnitActivity]` |
-| `list_fund_records(authorization_id, options=None)` | `/api/thirdparty/treasury/fund-records` | Resource | `PaginatedResponse[ProjectUnitFundRecord]` |
-| `list_unit_fund_records(authorization_id, options=None)` | `/api/thirdparty/treasury/unit-fund-records` | Resource | `PaginatedResponse[ProjectUnitLedgerFundRecord]` |
+| `pooling(authorization_id, request)` | `/api/thirdparty/treasury/pooling` | Resource | `ProjectUnitTransferOutOrder` |
 
-### 分页与查询参数
+- `create_payout` 必填 `payTo`、`fromAccountId`、`unitId`、`coinId`、`network`、`fromAddress`、`orderId`、`merchantType`；`payTo` 元素为 `{to, amount}`（可选 `kyaRiskScore`、`ruleNames`）；可选 `operation`（`withdraw` / `allocate` / `payout`）、`toCusAccountId`、`username`、`userId`、`note`、`lang`、`initiator`、`travelRule`。返回审批任务 `WCCIPCmdAuditTask`，用 `submit_task` 提交。
+- `pooling` 必填 `unitId`、`fromAccountId`、`address`、`amount`、`coinId`、`network`；可选 `lang`、`note`、`includes`、`excludes`。
+- 归集来源账户仅支持 platform 创建的 acquiring 账户，否则返回 `120042 ONLY_ACQUIRING_ACCOUNT_ALLOWED`。
 
-`PaginationQuery`（`list_transfer_out_orders` / `list_transfer_in_orders` / `list_activities` / `list_fund_records` / `list_unit_fund_records` 的 `options`）：
+### 任务审批
+
+| 方法 | 接口 | 签名 | 返回 |
+|------|------|------|------|
+| `submit_task(authorization_id, task_id, request)` | `/api/thirdparty/treasury/submit-task/{taskId}` | Resource | `None` |
+| `list_tasks(authorization_id, options=None)` | `/api/thirdparty/treasury/tasks` | Resource | `PaginatedResponse`（`WCCIPCmdAuditTask`） |
+| `get_task_detail(authorization_id, query)` | `/api/thirdparty/task/detail` | Resource | `List[WCCIPCmdAuditTask]` |
+
+- `submit_task` 请求必填 `confirmed`（`True` 同意，`False` 拒绝），可选 `signatures`（`Dict[str, List[str]]`）；成功时返回 `None`（忽略响应 `data`）。
+- `list_tasks` 的 `options` 为 `TaskListQuery`：`{pageNum?, pageSize?, businessId?, taskType?, taskId?, state?}`（值为 `None` 的 key 会被省略）。
+- `get_task_detail` 的 `query` 为 `TaskDetailQuery`：`{businessId, taskType}`；返回**纯数组**（无分页信封），与 `list_tasks` 不同。
+
+### 交易记录
+
+| 方法 | 接口 | 签名 | 返回 |
+|------|------|------|------|
+| `list_transfer_out_orders(authorization_id, options=None)` | `/api/thirdparty/treasury/transfer-out-orders` | Resource | `PaginatedResponse`（`ProjectUnitTransferOutOrder`） |
+| `list_transfer_in_orders(authorization_id, options=None)` | `/api/thirdparty/treasury/transfer-in-orders` | Resource | `PaginatedResponse`（`ProjectUnitTransferInOrder`） |
+| `list_activities(authorization_id, options=None)` | `/api/thirdparty/treasury/activities` | Resource | `PaginatedResponse`（`ProjectUnitActivity`） |
+| `list_fund_records(authorization_id, options=None)` | `/api/thirdparty/treasury/fund-records` | Resource | `PaginatedResponse`（`ProjectUnitFundRecord`） |
+| `list_unit_fund_records(authorization_id, options=None)` | `/api/thirdparty/treasury/unit-fund-records` | Resource | `PaginatedResponse`（`ProjectUnitLedgerFundRecord`） |
+
+以上方法的 `options` 均为 `PaginationQuery`：
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -288,65 +456,89 @@ signature = calculate_basic_signature(
 | `sortFields` | `str` | 排序字段（空字符串会被省略） |
 | `queryList` | `List[QueryCondition]` | 查询条件：`{key, value, oper?, join?}` |
 
-`list_treasury_units` 的 `options` 为 `{pageSize?, pageNum?, sortFields?}`（按 Node SDK 语义，`0` / 空值会被省略）。
-
-`list_tasks` 的 `options` 为 `TaskListQuery`：`{pageNum?, pageSize?, businessId?, taskType?, taskId?, state?}`（值为 `None` 的 key 会被省略）。
-
-`get_task_detail` 的 `query` 为 `TaskDetailQuery`：`{businessId, taskType}`。
-
-### 重要接口说明
-
-- **`get_authorization_url(params)`**：`params` 可包含 `permissions`、`state`、`callback`、`token`；`redirectUri` 已废弃且不会被发送。返回 `{"authorizeUrl": ..., "expiresIn": ...}`。
-- **`register_merchant(request, authorization_id=None)`**：不传 `authorization_id` 时使用 Basic 签名（不需要 `authorizeId`）；传入（位置参数或关键字参数）时使用 Resource 签名并在 `basic.authorizationId` 中携带。
-- **`create_unit_address`**：路径片段按 `encodeURIComponent` 规则编码。
-- **`get_unit_address_by_account` / `get_treasury_unit_address`**：`accountType + coinId + network` 建议一起传入，取值来自 `list_unit_account`。
-- **`create_payout`**：`payTo`、`fromAccountId`、`unitId`、`coinId`、`network`、`fromAddress`、`orderId`、`merchantType` 为必填；返回审批任务 `WCCIPCmdAuditTask`，用 `submit_task` 提交。
-- **`update_board` / `update_fund_control` / `update_whitelist` / `create_payout`**：均返回审批任务（`WCCIPCmdAuditTask`）。
-- **`get_task_detail`**：返回数组（无分页包装），与 `list_tasks` 的 `PaginatedResponse` 不同。
-- **`submit_task`**：成功时返回 `None`。
+```python
+page = sdk.list_activities(
+    authorization_id,
+    {
+        "pageIndex": 0,
+        "pageSize": 20,
+        "queryList": [{"key": "coinId", "value": "USDT", "oper": "="}],
+    },
+)
+for activity in page["records"]:
+    print(activity["id"], activity["type"], activity["amount"])
+```
 
 ---
 
 ## 回调验签
 
-### `on_callback(req, handler)`
+### 使用 on_callback 验签
+
+回调元数据在请求头（`headers` 大小写不敏感），业务数据在请求体 `body`：
+
+| Header | 说明 |
+|--------|------|
+| `X-App-Id` | 应用 ID，必须与配置的 `app_id` 一致 |
+| `X-Timestamp` | Unix **毫秒**时间戳（字符串） |
+| `X-Signature` | HMAC-SHA256 十六进制，可带 `sha256=` 前缀 |
+| `X-Event` | 可选；全局事件回调时存在 |
 
 ```python
-from cregis_cdk_openplatform import CregisSDK, SDKError
+import time
 
-sdk = CregisSDK(base_url=..., app_id=..., app_secret=...)
+from cregis_cdk_openplatform import CallbackService, CregisSDK, SDKError, SDKErrorCode
 
-# req: {"headers": {...}, "body": {...}}
-# headers 大小写不敏感（X-App-Id / X-Timestamp / X-Signature / 可选 X-Event）
+APP_ID = "550e8400-e29b-41d4-a716-446655440000"
+APP_SECRET = "your-app-secret"
+
+sdk = CregisSDK(
+    base_url="https://custody-sit.cregis.ae/openplatform",
+    app_id=APP_ID,
+    app_secret=APP_SECRET,
+)
+
+def handle_callback(payload, event):
+    # payload 即回调 body；event 来自 X-Event，缺失时为 None
+    print("event:", event, "payload:", payload)
+
+# 平台发出的回调（这里用 CallbackService 复现签名，便于本地自测）
+payload = {"unitId": 80, "orderId": "ORD-20261224-001"}
+timestamp = str(int(time.time() * 1000))
+signature = CallbackService().build_signature(
+    app_secret=APP_SECRET,
+    app_id=APP_ID,
+    timestamp=timestamp,
+    event="transaction.completed",
+    data=payload,
+)
 req = {
     "headers": {
-        "x-app-id": "your-app-id-uuid",
-        "x-timestamp": "1713600000000",       # 毫秒时间戳
-        "x-signature": "sha256=<hex>",        # 可带 sha256= 前缀
-        "x-event": "transaction.completed",   # 全局事件回调时存在
+        "X-App-Id": APP_ID,
+        "X-Timestamp": timestamp,
+        "X-Signature": "sha256=" + signature,
+        "X-Event": "transaction.completed",
     },
-    "body": {"unitId": 123, "orderId": "ORD-001"},
+    "body": payload,
 }
 
-def handler(payload, event):
-    # payload 即回调 body；event 来自 X-Event，缺失时为 None
-    print(event, payload["orderId"])
-
 try:
-    sdk.on_callback(req, handler)
+    sdk.on_callback(req, handle_callback)
 except SDKError as err:
-    if err.code == "SIGNATURE_INVALID":
+    if err.code == SDKErrorCode.SIGNATURE_INVALID:
         # 验签失败：返回 4xx，不要执行业务逻辑
-        ...
+        print("invalid callback:", err.message)
+    else:
+        raise
 ```
 
-校验顺序与规则（与 Node SDK 一致）：
+`on_callback(req, handler)` 在调用 `handler(payload, event)` 前依次校验：
 
-1. `X-Signature` / `X-Timestamp` / `X-App-Id` 缺失 → `SDKError(SIGNATURE_INVALID)`。
-2. `X-App-Id` 必须与配置的 `app_id` 一致，否则 `SDKError(SIGNATURE_INVALID)`。
-3. `X-Timestamp`（毫秒）必须落在 `callback_timestamp_tolerance_ms`（默认 5 分钟）窗口内；配置为 `0` 时跳过该校验。
-4. 校验 HMAC-SHA256 签名，失败抛 `SDKError(SIGNATURE_INVALID)`。
-5. 仅当全部通过才调用 `handler(payload, event)`。
+1. `X-Signature` / `X-Timestamp` / `X-App-Id` 缺失 → `SDKError(SIGNATURE_INVALID)`；
+2. `X-App-Id` 必须与配置的 `app_id` 一致，否则 `SDKError(SIGNATURE_INVALID)`；
+3. `X-Timestamp`（毫秒）必须落在 `callback_timestamp_tolerance_ms`（默认 5 分钟）窗口内；配置为 `0` 时跳过该校验；
+4. HMAC-SHA256 签名校验通过（`hmac.compare_digest` 常量时间比较），失败抛 `SDKError(SIGNATURE_INVALID)`；
+5. 全部通过后才调用 `handler(payload, event)`，并返回 `handler` 的返回值。
 
 签名算法：
 
@@ -355,16 +547,23 @@ except SDKError as err:
 有 event：HMAC-SHA256(appSecret, appId + "." + event + "." + timestamp + "." + md5(sortedJSON(data)))
 ```
 
-其中 `sortedJSON(data)` 对 key 递归排序、数组顺序保留、**保留 `null` 值**；`data` 为解析后的回调 body。
+其中 `sortedJSON(data)` 对 key 递归排序、数组顺序保留、**保留 `null` 值**（与请求签名的 `sortedBusinessJSON` 不同）；`data` 为解析后的回调 body。
 
 > 验签依赖回调 body 的原始内容：调用 `on_callback` 之前不要对 body 做字段过滤、类型转换或删除空值。
 
 `handler` 可以是同步函数，也可以是 `async` 函数：
 
 - 同步函数：`on_callback` 直接返回其返回值。
-- `async` 函数：在同步上下文中由 SDK 通过 `asyncio.run` 执行并返回结果；如果在已有事件循环中（如 async Web 框架），请使用 `await sdk.on_callback_async(req, handler)`。
+- `async` 函数：在同步上下文中由 SDK 通过 `asyncio.run` 执行并返回结果；如果在已有事件循环中（如 async Web 框架），请使用 `await sdk.on_callback_async(req, handler)`，直接调用 `on_callback` 会抛出 `RuntimeError`。
 
-### 底层 `CallbackService`
+```python
+async def handle_callback_async(payload, event):
+    ...
+
+result = await sdk.on_callback_async(req, handle_callback_async)
+```
+
+### 底层 CallbackService
 
 ```python
 from cregis_cdk_openplatform import CallbackService
@@ -372,18 +571,24 @@ from cregis_cdk_openplatform import CallbackService
 service = CallbackService()
 
 signature = service.build_signature(
-    app_secret="...", app_id="...", timestamp="1713600000000",
-    event="transaction.completed", data={"taskId": "T-1", "amount": "100"},
+    app_secret="your-app-secret",
+    app_id="550e8400-e29b-41d4-a716-446655440000",
+    timestamp="1766620800000",
+    event="transaction.completed",
+    data={"taskId": "T-1", "amount": "100"},
 )
 
 ok = service.verify_signature(
-    app_secret="...", app_id="...", timestamp="1713600000000",
-    signature=signature, event="transaction.completed",
+    app_secret="your-app-secret",
+    app_id="550e8400-e29b-41d4-a716-446655440000",
+    timestamp="1766620800000",
+    signature=signature,
+    event="transaction.completed",
     data={"taskId": "T-1", "amount": "100"},
-)  # True（内部使用 hmac.compare_digest 常量时间比较）
+)  # True
 ```
 
-`data` 不传（`None`）时签名串不包含载荷摘要；传入 `{}` 也会计入摘要（`md5("{}")`）。
+`data` 不传（`None`）时签名串不包含载荷摘要；传入 `{}` 也会计入摘要（`md5("{}")`）。`build_data_digest(data)` 可单独取载荷摘要。
 
 ---
 
@@ -393,132 +598,168 @@ ok = service.verify_signature(
 
 | 属性 / 方法 | 说明 |
 |-------------|------|
-| `code` / `error_code` | 分类后的 `SDKErrorCode`（字符串枚举，如 `"CUSTODY_STATE_ERROR"`） |
-| `message` | 可读错误信息（`str(err)`） |
+| `code` / `error_code` | 分类后的 `SDKErrorCode`（`str` 枚举，如 `SDKErrorCode.CUSTODY_STATE_ERROR == "CUSTODY_STATE_ERROR"`） |
+| `message` | 可读错误信息（等价 `str(err)`） |
 | `api_code` | 网关 / custody 返回的原始业务码（如 `400030`）；传输层错误为 `None` |
 | `api_constant` / `constant` | custody 常量名（如 `"BOARD_NOT_EXIST"`），否则 `None` |
 | `api_meaning` | custody 业务码的英文含义 |
-| `category` | custody 分类：`VALIDATION` / `AUTH` / `STATE` / `CAPACITY` / `INFRA`，非 custody 错误为 `None` |
-| `trace_id` | 响应的 `traceId` |
+| `category` | custody 分类：`VALIDATION` / `AUTH` / `STATE` / `CAPACITY` / `INFRA`；非 custody 错误为 `None` |
+| `trace_id` | 网关响应的 `traceId` |
 | `http_status` | HTTP 状态码；传输层错误为 `0`；配置错误为 `None` |
-| `details` | `{"apiCode": ..., "traceId": ...}` |
-| `is_retryable` | 是否可重试（custody 以登记表 `retryable` 为准，其余 HTTP 5xx / 超时 / 网络错误为 `True`） |
-| `to_dict()` | 序列化为 dict（含 `name` / `code` / ... / `stack`） |
+| `details` | API 响应的 `{"apiCode": ..., "traceId": ...}`（无则为 `None`） |
+| `is_retryable` | 是否可重试（见[重试判断](#重试判断)） |
+| `to_dict()` / `to_json()` | 序列化为 JSON 友好 dict（含 `name` / `code` / ... / `stack`） |
 
 ```python
-from cregis_cdk_openplatform import SDKError, is_custody_error, is_retryable_error
+from cregis_cdk_openplatform import (
+    CregisSDK,
+    SDKError,
+    SDKErrorCode,
+    is_custody_error,
+    is_retryable_error,
+)
+
+sdk = CregisSDK(
+    base_url="https://custody-sit.cregis.ae/openplatform",
+    app_id="550e8400-e29b-41d4-a716-446655440000",
+    app_secret="your-app-secret",
+)
 
 try:
-    sdk.create_payout(authorize_id, request)
-except SDKError as error:
-    error.code          # SDKErrorCode.CUSTODY_STATE_ERROR
-    error.api_code      # 400030
-    error.api_constant  # "BOARD_NOT_EXIST"
-    error.category      # "STATE"
-    error.is_retryable  # False
-    error.http_status   # 200 或 400 等
-    error.trace_id      # 网关 traceId
+    sdk.create_payout("your-authorization-id", {
+        "unitId": 80,
+        "fromAccountId": 10001,
+        "fromAddress": "0x0000000000000000000000000000000000000000",
+        "payTo": [{"to": "0x0000000000000000000000000000000000000001", "amount": 100}],
+        "coinId": "USDT",
+        "network": "TRC20",
+        "orderId": "ORDER-20261224-001",
+        "merchantType": "NON_FINANCIAL_CORPORATE",
+    })
+except SDKError as err:
+    print(err.code)          # 如 SDKErrorCode.CUSTODY_STATE_ERROR
+    print(err.api_code)      # 如 400030
+    print(err.api_constant)  # 如 "BOARD_NOT_EXIST"
+    print(err.category)      # 如 "STATE"
+    print(err.http_status)   # 如 200 / 400 / 0
+    print(err.trace_id)      # 网关 traceId
+    print(err.is_retryable)  # False
+    if err.code == SDKErrorCode.CUSTODY_INSUFFICIENT_FUNDS:
+        ...
+    if is_custody_error(err):
+        print(err.to_dict())
+    if is_retryable_error(err):
+        ...  # 可安全重试
 ```
 
-### 错误码 → SDK 分类
+### 错误码映射
 
-| 业务码来源 | `api_code` | `code` | `is_retryable` |
-|------------|------------|--------|----------------|
-| 网关 | `40001` / `40002` | `VALIDATION_MISSING_REQUIRED` / `VALIDATION_INVALID_FORMAT` | 否 |
-| 网关 | `40101`–`40107` | `API_UNAUTHORIZED` | 否 |
-| 网关 | `40301` | `API_FORBIDDEN` | 否 |
-| 网关 | `40401` | `API_NOT_FOUND` | 否 |
-| 网关 | `40901` / `40902` | `API_CONFLICT` | 否 |
-| 网关 | `42901` | `API_RATE_LIMITED` | 见 HTTP 状态判断 |
-| 网关 | `500` | `API_SERVER_ERROR`（上游非 2xx，网关丢弃了上游响应体） | 是 |
-| 网关 | `50001` / `50301` | `API_SERVER_ERROR` | 是 |
-| Custody | `400103` | `CUSTODY_RESOURCE_NOT_EXISTS` | 否 |
-| Custody | `300004` / `400440` | `CUSTODY_INSUFFICIENT_FUNDS` | 否 |
-| Custody | 分类 `VALIDATION`（如 `400216`、`120042`） | `CUSTODY_VALIDATION_ERROR` | 否 |
-| Custody | 分类 `STATE`（如 `400030`、`400006`） | `CUSTODY_STATE_ERROR` | 否 |
-| Custody | `INFRA` 等其它已登记码（如 `400441`、`400012`） | `CUSTODY_BUSINESS_ERROR` / 对应分类 | 按登记表（INFRA 类为是） |
-| 未知 | 其他 `4xxxx` | `API_ERROR` | 否 |
-| 传输层 | —（无 `api_code`） | `HTTP_TIMEOUT` / `HTTP_NETWORK_ERROR` | 是 |
-| 响应解析 | — | `API_ERROR`（非法 JSON / 缺少 `code`） | 否 |
+| 来源 | `api_code` | `code` |
+|------|------------|--------|
+| 网关 | `40001` | `VALIDATION_MISSING_REQUIRED` |
+| 网关 | `40002` | `VALIDATION_INVALID_FORMAT` |
+| 网关 | `40101`–`40107` | `API_UNAUTHORIZED` |
+| 网关 | `40301` | `API_FORBIDDEN` |
+| 网关 | `40401` | `API_NOT_FOUND` |
+| 网关 | `40901` / `40902` | `API_CONFLICT` |
+| 网关 | `42901` | `API_RATE_LIMITED` |
+| 网关 | `500`（上游非 2xx，网关丢弃上游响应体） | `API_SERVER_ERROR` |
+| 网关 | `50001` / `50301` | `API_SERVER_ERROR` |
+| Custody | `400103`（`THIRD_PARTY_RESOURCE_KEY_NOT_EXISTS`） | `CUSTODY_RESOURCE_NOT_EXISTS` |
+| Custody | `300004` / `400440` | `CUSTODY_INSUFFICIENT_FUNDS` |
+| Custody | 分类为 `VALIDATION`（如 `400216`、`120042`） | `CUSTODY_VALIDATION_ERROR` |
+| Custody | 分类为 `STATE`（如 `400030`、`400006`） | `CUSTODY_STATE_ERROR` |
+| Custody | 其余已登记码（如 `400441`、`400012`） | `CUSTODY_BUSINESS_ERROR` |
+| 未知 | 其他 `40000`–`49999` | `API_ERROR`（消息带 `[code]`） |
+| 传输层 | —（`api_code` 为 `None`） | `HTTP_TIMEOUT` / `HTTP_NETWORK_ERROR` |
+| 响应解析 | — | `API_ERROR`（非法 JSON / 空响应 / 缺少 `code`） |
 
-HTTP 状态 >= 400 且响应体不是 `{code, message}` 信封时：状态码语义消息（`Bad request` / `Unauthorized` / `Not found` / `Rate limit exceeded` / `Internal server error` 等），`code` 为 `API_SERVER_ERROR`（>= 500）或 `API_ERROR`（其余）。
+- 响应信封 `code` 为 `0` 或 `200` 视为成功，返回 `data`（无 `data` 字段时返回整个响应体）。
+- HTTP 状态 >= 400 且响应体不是 `{code, message}` 信封时：按 HTTP 状态给出语义消息（`Bad request` / `Unauthorized` / `Forbidden` / `Not found` / `Rate limit exceeded` / `Internal server error` 等），`code` 为 `API_SERVER_ERROR`（>= 500）或 `API_ERROR`（其余）。
+- 完整 35 个 custody 业务码及其含义、分类见 `CUSTODY_ERROR_INFO`（与 Node SDK 逐条一致）。
+
+### 重试判断
+
+- custody 业务码优先使用错误登记表中的 `retryable`（如 `400441` 为 `True`，`400030` 为 `False`）。
+- 其余错误：HTTP 状态 >= 500 为 `True`；传输层超时 / 网络错误（`HTTP_TIMEOUT` / `HTTP_NETWORK_ERROR`）为 `True`；其余（4xx 等）为 `False`。
+- `is_retryable_error(error)` 是 `error.is_retryable` 的安全封装（非 `SDKError` 返回 `False`）。
 
 ### 辅助函数与常量
 
 | 名称 | 说明 |
 |------|------|
 | `is_custody_error(error)` | 是否为已登记的 custody 业务码错误 |
-| `is_retryable_error(error)` | `error.is_retryable` 的安全封装（非 `SDKError` 返回 `False`） |
+| `is_retryable_error(error)` | 是否为可重试错误 |
 | `get_custody_error_info(code)` | 返回 `CustodyErrorInfo`（`constant` / `meaning` / `meaning_zh` / `category` / `retryable`），不存在返回 `None` |
 | `CustodyErrorCode` | 35 个 custody 业务码常量（`CustodyErrorCode.BOARD_NOT_EXIST == 400030`） |
 | `CUSTODY_ERROR_INFO` | `code -> CustodyErrorInfo` 登记表 |
-| `CUSTODY_ERRORS_BY_ROUTE` | 网关 routeId → 该接口可能返回的 custody 业务码列表 |
+| `CUSTODY_ERRORS_BY_ROUTE` | 网关 `routeId` → 该接口可能返回的 custody 业务码列表 |
 | `ErrorCodeMessages` | `SDKErrorCode -> 默认提示文案` |
-
-完整 35 个 custody 业务码及其含义、分类见 Node SDK README / `docs/third-party-api-error-codes.md`；本 SDK 的 `CUSTODY_ERROR_INFO` 与之逐条一致。
+| `SDKErrorCode` | SDK 错误码枚举（兼容别名 `ErrorCode`） |
+| `CustodyErrorInfo` | custody 错误元数据（兼容别名 `CustodyErrorDetail`） |
 
 ---
 
 ## 数据类型
 
-类型定义位于 `cregis_cdk_openplatform.types`（并在包顶层导出）：
+类型定义位于 `cregis_cdk_openplatform.types`，并在包顶层导出：
 
-- 请求字段使用接口 JSON 命名（camelCase），例如 `CreatePayoutRequest`、`CreateTreasuryUnitRequest`、`CreateCustomUnitRequest`、`MerchantRegisterRequest`、`InitBoardRequest`、`UpdateBoardRequest`、`CreateUnitAddressRequest`、`GetUnitAddressRequest`、`PoolingRequest`、`AddUnitCoinsRequest`、`FundControlUpdateRequest`、`WhitelistUpdateRequest`、`SubmitTaskRequest`、`TaskListQuery`、`TaskDetailQuery`、`PaginationQuery`、`QueryCondition`。
-- 请求类型拆分为必填字段基类 + 可选字段子类（`total=False`）；`GetAuthorizationUrlRequest` 的全部字段均为可选（README 建议省略 `permissions`）。
-- 响应类型（`TreasuryUnit`、`PaginatedResponse`、`ProjectUnitAccountAddress`、`AccountAddressVO`、`UnitAccount`、`WCCIPCmdAuditTask`、`ProjectUnitActivity`、`ProjectUnitTransferOutOrder`、`ProjectUnitTransferInOrder`、`ProjectUnitFundRecord`、`ProjectUnitLedgerFundRecord`、`MerchantRegisterResult`、`Merchant`、`ConsoleUser`、`MerchantBoard` 等）均为 `total=False`：网关在不同环境下可能省略部分字段。
-- 枚举取值以 `Literal` 类型别名给出（`BusinessScope`、`Topology`、`AccountType`、`VaultAccountType`、`PayoutOperation`、`MerchantType`、`AuditTaskStatus`、`TransferOutOrderStatus`、`TransferInOrderStatus`、`ActivityStatus`、`TxType`、`LangCode` 等）。
+- **请求类型**：`CreatePayoutRequest`、`CreateTreasuryUnitRequest`、`CreateCustomUnitRequest`、`MerchantRegisterRequest`、`InitBoardRequest`、`UpdateBoardRequest`、`CreateUnitAddressRequest`、`GetUnitAddressRequest`、`PoolingRequest`、`AddUnitCoinsRequest`、`FundControlUpdateRequest`、`WhitelistUpdateRequest`、`SubmitTaskRequest`、`AddUserRequest`、`GetAuthorizationUrlRequest`、`TaskListQuery`、`TaskDetailQuery`、`PaginationQuery`、`QueryCondition` 等。请求类型拆分为必填字段基类 + 可选字段子类（`total=False`）；`GetAuthorizationUrlRequest` 的全部字段均为可选。
+- **响应类型**：`TreasuryUnit`、`PaginatedResponse`、`ProjectUnitAccountAddress`、`AccountAddressVO`、`UnitAccount`、`WCCIPCmdAuditTask`、`ProjectUnitActivity`、`ProjectUnitTransferOutOrder`、`ProjectUnitTransferInOrder`、`ProjectUnitFundRecord`、`ProjectUnitLedgerFundRecord`、`MerchantRegisterResult`、`Merchant`、`ConsoleUser`、`MerchantBoard` 等，均为 `total=False`（网关在不同环境下可能省略部分字段）；`GetAuthorizationUrlResult` 的 `authorizeUrl` / `expiresIn` 均为必填。
+- **枚举取值**以 `Literal` 类型别名给出：`BusinessScope`、`Topology`、`AccountType`、`VaultAccountType`、`PayoutOperation`、`MerchantType`、`AuditTaskStatus`、`TransferOutOrderStatus`、`TransferInOrderStatus`、`ActivityStatus`、`TxType`、`LangCode`、`CallbackEventType` 等。
+- **兼容别名**：`CreateTreasuryUnitResponse`（= `TreasuryUnit`）、`UnitAddress`（= `ProjectUnitAccountAddress`）、`AuditTask`（= `WCCIPCmdAuditTask`）、`LegacyCreateTreasuryUnitResponse`（旧版响应形状）。
+- **回调类型**：`CallbackPayload`（`Dict[str, Any]`）、`CallbackRequest`（`{headers, body}`）。
 - `PaginatedResponse` 为 `{records, total, current, size, pages?, orders?}`。
 
 ```python
 from typing import cast
+
 from cregis_cdk_openplatform import CregisSDK, CreatePayoutRequest, WCCIPCmdAuditTask
 
-task = cast(WCCIPCmdAuditTask, sdk.create_payout(authorize_id, request))
-```
+sdk = CregisSDK(
+    base_url="https://custody-sit.cregis.ae/openplatform",
+    app_id="550e8400-e29b-41d4-a716-446655440000",
+    app_secret="your-app-secret",
+)
 
-`SDKErrorCode` 为 `str` 枚举：`SDKErrorCode.CUSTODY_STATE_ERROR == "CUSTODY_STATE_ERROR"`。
+request: CreatePayoutRequest = {
+    "unitId": 80,
+    "fromAccountId": 10001,
+    "fromAddress": "0x0000000000000000000000000000000000000000",
+    "payTo": [{"to": "0x0000000000000000000000000000000000000001", "amount": 100}],
+    "coinId": "USDT",
+    "network": "TRC20",
+    "orderId": "ORDER-20261224-001",
+    "merchantType": "NON_FINANCIAL_CORPORATE",
+}
+
+task = cast(WCCIPCmdAuditTask, sdk.create_payout("your-authorization-id", request))
+```
 
 ---
 
-## 环境
+## 环境地址
 
-| 环境 | baseUrl |
-|------|---------|
+| 环境 | `base_url` |
+|------|------------|
 | 本地 | `http://127.0.0.1:1000` |
 | SIT | `https://custody-sit.cregis.ae/openplatform` |
 | 生产 | `https://custody.cregis.ae/openplatform` |
 
-SDK 会自行拼接 `/api/thirdparty/...` 路径，`base_url` 不要带尾斜杠（带了也会自动归一化）。
+SDK 会自动拼接 `/api/thirdparty/...` 路径；`base_url` 末尾的 `/` 会被自动归一化。不同环境的 `authorization_id` / `app_secret` 不可混用。
 
 ---
 
-## 与 Node / Java SDK 的差异与约定
+## 相关链接
 
-- **命名**：方法名与参数使用 Python snake_case（`get_authorization_url`、`authorization_id`、`cus_account_id`）；请求 / 响应字段与接口 JSON 一致（camelCase）。
-- **超时单位**：`timeout` 为**秒**（Node 为毫秒）；`callback_timestamp_tolerance_ms` 仍为毫秒（`X-Timestamp` 本身是毫秒）。
-- **`None` / `undefined` 映射**：Python 无 `undefined`；签名序列化中对象属性里的 `None` 被丢弃（等价 Node 的 `null`/`undefined` 属性丢弃），数组中的 `None` 变为 `{}`；回调载荷摘要序列化保留 `null`。详见[签名序列化规则](#sortedbusinessjson-序列化规则)。
-- **同步优先**：HTTP 调用为同步阻塞（`urllib`）；仅回调提供 `on_callback_async` 异步版本。
-- **`submit_task`** 返回 `None`（与 Node 的 `void` 一致），忽略响应体。
-- **`Accept: application/json`** 请求头为 Python 实现额外添加；其余 `User-Agent` / `X-SDK-*` 头与 Node/Java 约定一致。
-- **`SDKError.message` / `error_code` / `constant`** 为 Node 风格兼容别名（Python 原生用 `str(error)` 与 `code` / `api_constant`）。
-- **`SDKConfig` 映射构造**同时接受 snake_case 与 camelCase key；未知 key 会被忽略。
-- **OAuth**：同 Node SDK，不提供 `oauth/verify` 方法（该接口是 Custody 回调网关的内部接口）；`authorizeId` 由授权页 / Web SDK 返回给前端，请在后端保存为后续 `authorization_id`。
-- **请求类型**是普通 dict（`TypedDict`），也接受 dataclass（通过 `asdict`）或带 `to_dict()` 的对象。
-- **`PaginatedResponse`** 在 Python `TypedDict` 中不做泛型参数化（兼容 Python 3.9），元素类型见方法说明。
+- 官网：<https://cregis-cdk.github.io>
+- GitHub 组织：<https://github.com/cregis-cdk>
+- Python SDK 仓库：<https://github.com/cregis-cdk/openplatform-python>
+- PyPI：<https://pypi.org/project/cregis-cdk-openplatform/>
+- 问题反馈：<https://github.com/cregis-cdk/openplatform-python/issues>
 
 ---
 
-## 开发与测试
+## License
 
-```bash
-# 运行全部离线单元测试（无需安装包，测试自动把 src 加入 sys.path）
-python -m unittest discover -s tests -v
-```
-
-测试覆盖：签名黄金向量与 key 排序、空值 / 数字 / 中文序列化、回调验签（有效 / 无效 / 过期 / 篡改 / appId 不一致）、错误码映射与 custody 元数据、HTTP 状态与错误处理、全部 26 个业务接口的路径 / 请求体 / 签名（含本地 `http.server` 端到端）。
-
----
-
-## 许可证
-
-MIT License
+MIT License，详见 [LICENSE](./LICENSE)。
