@@ -36,7 +36,7 @@ Cregis 托管开放平台官方 Python SDK（服务端），覆盖 **OAuth 授�
 ## 安装
 
 ```bash
-pip install cregis-kit-openplatform
+pip install cregis-cdk-openplatform
 ```
 
 从源码安装 / 本地开发：
@@ -45,10 +45,10 @@ pip install cregis-kit-openplatform
 pip install .
 ```
 
-导入包名为 `cregis_kit_openplatform`：
+导入包名为 `cregis_cdk_openplatform`：
 
 ```python
-from cregis_kit_openplatform import CregisSDK
+from cregis_cdk_openplatform import CregisSDK
 ```
 
 要求 Python >= 3.9，无第三方运行时依赖。
@@ -58,7 +58,7 @@ from cregis_kit_openplatform import CregisSDK
 ## 快速开始
 
 ```python
-from cregis_kit_openplatform import CregisSDK
+from cregis_cdk_openplatform import CregisSDK
 
 sdk = CregisSDK(
     base_url="https://custody-sit.cregis.ae/openplatform",  # SIT
@@ -118,7 +118,7 @@ sdk.submit_task(authorize_id, task["taskId"], {"confirmed": True})
 `CregisSDK` 支持三种构造方式，任选其一：
 
 ```python
-from cregis_kit_openplatform import CregisSDK, SDKConfig
+from cregis_cdk_openplatform import CregisSDK, SDKConfig
 
 # 1) SDKConfig 对象
 sdk = CregisSDK(SDKConfig(
@@ -149,7 +149,7 @@ sdk = CregisSDK(
 | `app_id` | `str` | 是 | — | 应用 ID（UUID） |
 | `app_secret` | `str` | 是 | — | 应用密钥 |
 | `timeout` | `float` | 否 | `30` | HTTP 请求超时，单位 **秒**（与 Node SDK 的毫秒不同） |
-| `debug` | `bool` | 否 | `False` | 输出请求 / 回调验签调试日志（`logging` logger `cregis_kit_openplatform`） |
+| `debug` | `bool` | 否 | `False` | 输出请求 / 回调验签调试日志（`logging` logger `cregis_cdk_openplatform`） |
 | `callback_timestamp_tolerance_ms` | `int` | 否 | `300000`（5 分钟） | 回调 `X-Timestamp` 允许的时钟偏差，单位毫秒；设为 `0` 关闭重放窗口校验 |
 
 无效配置会在构造时抛出 `SDKError`（`CONFIG_MISSING_BASE_URL` / `CONFIG_MISSING_APP_ID` / `CONFIG_MISSING_APP_SECRET` / `CONFIG_INVALID_APP_ID`）。
@@ -163,8 +163,8 @@ sdk.get_config()  # {"base_url": ..., "app_id": ..., "timeout": ..., "debug": ..
 ### 注入自定义 Transport（测试 / 代理）
 
 ```python
-from cregis_kit_openplatform import CregisSDK, UrllibTransport
-from cregis_kit_openplatform.http import HTTPResponse
+from cregis_cdk_openplatform import CregisSDK, UrllibTransport
+from cregis_cdk_openplatform.http import HTTPResponse
 
 class MyTransport:
     def request(self, method, url, headers, body, timeout):
@@ -224,12 +224,12 @@ SDK 会自动计算签名，无需手动处理。请求体格式固定为：
 
 - `timestamp` 为 Unix **秒**，网关容差 ±5 分钟；每次请求随机生成。
 - `nonce` 为 32 位随机字母数字（`secrets` 密码学安全随机数）。
-- 请求头：`Content-Type: application/json`、`Accept: application/json`、`User-Agent: github.com/cregis-kit/openplatform-python/0.1.0 (python)`、`X-SDK-Name`、`X-SDK-Version: 0.1.0`、`X-SDK-Language: python`。
+- 请求头：`Content-Type: application/json`、`Accept: application/json`、`User-Agent: github.com/cregis-cdk/openplatform-python/0.1.0 (python)`、`X-SDK-Name`、`X-SDK-Version: 0.1.0`、`X-SDK-Language: python`。
 
 ### 可复用的签名工具
 
 ```python
-from cregis_kit_openplatform import (
+from cregis_cdk_openplatform import (
     calculate_basic_signature, calculate_resource_signature,
     build_basic_info, build_basic_info_with_authorization,
     sort_keys, serialize_with_sorted_keys, md5, generate_nonce,
@@ -312,7 +312,7 @@ signature = calculate_basic_signature(
 ### `on_callback(req, handler)`
 
 ```python
-from cregis_kit_openplatform import CregisSDK, SDKError
+from cregis_cdk_openplatform import CregisSDK, SDKError
 
 sdk = CregisSDK(base_url=..., app_id=..., app_secret=...)
 
@@ -367,7 +367,7 @@ except SDKError as err:
 ### 底层 `CallbackService`
 
 ```python
-from cregis_kit_openplatform import CallbackService
+from cregis_cdk_openplatform import CallbackService
 
 service = CallbackService()
 
@@ -406,7 +406,7 @@ ok = service.verify_signature(
 | `to_dict()` | 序列化为 dict（含 `name` / `code` / ... / `stack`） |
 
 ```python
-from cregis_kit_openplatform import SDKError, is_custody_error, is_retryable_error
+from cregis_cdk_openplatform import SDKError, is_custody_error, is_retryable_error
 
 try:
     sdk.create_payout(authorize_id, request)
@@ -461,7 +461,7 @@ HTTP 状态 >= 400 且响应体不是 `{code, message}` 信封时：状态码语
 
 ## 数据类型
 
-类型定义位于 `cregis_kit_openplatform.types`（并在包顶层导出）：
+类型定义位于 `cregis_cdk_openplatform.types`（并在包顶层导出）：
 
 - 请求字段使用接口 JSON 命名（camelCase），例如 `CreatePayoutRequest`、`CreateTreasuryUnitRequest`、`CreateCustomUnitRequest`、`MerchantRegisterRequest`、`InitBoardRequest`、`UpdateBoardRequest`、`CreateUnitAddressRequest`、`GetUnitAddressRequest`、`PoolingRequest`、`AddUnitCoinsRequest`、`FundControlUpdateRequest`、`WhitelistUpdateRequest`、`SubmitTaskRequest`、`TaskListQuery`、`TaskDetailQuery`、`PaginationQuery`、`QueryCondition`。
 - 请求类型拆分为必填字段基类 + 可选字段子类（`total=False`）；`GetAuthorizationUrlRequest` 的全部字段均为可选（README 建议省略 `permissions`）。
@@ -471,7 +471,7 @@ HTTP 状态 >= 400 且响应体不是 `{code, message}` 信封时：状态码语
 
 ```python
 from typing import cast
-from cregis_kit_openplatform import CregisSDK, CreatePayoutRequest, WCCIPCmdAuditTask
+from cregis_cdk_openplatform import CregisSDK, CreatePayoutRequest, WCCIPCmdAuditTask
 
 task = cast(WCCIPCmdAuditTask, sdk.create_payout(authorize_id, request))
 ```

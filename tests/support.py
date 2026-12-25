@@ -6,8 +6,8 @@ import json
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
-from cregis_kit_openplatform import CregisSDK
-from cregis_kit_openplatform.http import HTTPResponse
+from cregis_cdk_openplatform import CregisSDK
+from cregis_cdk_openplatform.http import HTTPResponse
 
 TEST_APP_ID = "00000000-0000-4000-8000-000000000000"
 TEST_APP_SECRET = "test-app-secret"

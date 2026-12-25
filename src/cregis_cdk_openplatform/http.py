@@ -19,7 +19,7 @@ from .config import SDKConfig
 from .errors import SDKError, SDKErrorCode
 from .version import SDK_LANGUAGE, SDK_NAME, SDK_VERSION, USER_AGENT
 
-logger = logging.getLogger("cregis_kit_openplatform")
+logger = logging.getLogger("cregis_cdk_openplatform")
 
 
 @dataclass

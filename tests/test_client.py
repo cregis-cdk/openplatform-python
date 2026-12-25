@@ -6,7 +6,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "..", "src"))
 sys.path.insert(0, _HERE)
 
-from cregis_kit_openplatform import (  # noqa: E402
+from cregis_cdk_openplatform import (  # noqa: E402
     CregisSDK,
     SDKConfig,
     SDKError,
@@ -14,7 +14,7 @@ from cregis_kit_openplatform import (  # noqa: E402
     calculate_basic_signature,
     calculate_resource_signature,
 )
-from cregis_kit_openplatform.http import HttpClient  # noqa: E402
+from cregis_cdk_openplatform.http import HttpClient  # noqa: E402
 from support import (  # noqa: E402
     FakeTransport,
     TEST_APP_ID,

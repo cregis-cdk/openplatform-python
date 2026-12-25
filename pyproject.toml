@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cregis-kit-openplatform"
+name = "cregis-cdk-openplatform"
 version = "0.1.0"
 description = "Cregis Custody OpenPlatform official Python SDK (server side): signing, HTTP, error model, callback verification and all business endpoints."
 readme = "README.md"
@@ -27,12 +27,12 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/cregis-kit/openplatform-python"
-Repository = "https://github.com/cregis-kit/openplatform-python"
-Issues = "https://github.com/cregis-kit/openplatform-python/issues"
+Homepage = "https://github.com/cregis-cdk/openplatform-python"
+Repository = "https://github.com/cregis-cdk/openplatform-python"
+Issues = "https://github.com/cregis-cdk/openplatform-python/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-cregis_kit_openplatform = ["py.typed"]
+cregis_cdk_openplatform = ["py.typed"]

@@ -61,7 +61,7 @@ from .types import (
     WhitelistUpdateRequest,
 )
 
-logger = logging.getLogger("cregis_kit_openplatform")
+logger = logging.getLogger("cregis_cdk_openplatform")
 
 _PATH_SAFE = "-_.!~*'()"
 
@@ -100,7 +100,7 @@ class CregisSDK:
         sdk = CregisSDK({"baseUrl": ..., "appId": ..., "appSecret": ...})
         sdk = CregisSDK(base_url=..., app_id=..., app_secret=..., timeout=30)
 
-    A custom :class:`~cregis_kit_openplatform.http.Transport` may be injected
+    A custom :class:`~cregis_cdk_openplatform.http.Transport` may be injected
     via ``transport=`` for tests or proxies.
     """
 

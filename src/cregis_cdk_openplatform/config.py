@@ -14,7 +14,7 @@ DEFAULT_CALLBACK_TOLERANCE_MS = 5 * 60 * 1000
 
 @dataclass
 class SDKConfig:
-    """Configuration for :class:`~cregis_kit_openplatform.CregisSDK`.
+    """Configuration for :class:`~cregis_cdk_openplatform.CregisSDK`.
 
     Attributes:
         base_url: Gateway base URL, e.g. ``https://custody-sit.cregis.ae/openplatform``.

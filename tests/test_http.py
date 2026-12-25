@@ -12,13 +12,13 @@ import threading  # noqa: E402
 import urllib.error  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 
-from cregis_kit_openplatform import (  # noqa: E402
+from cregis_cdk_openplatform import (  # noqa: E402
     SDKConfig,
     SDKError,
     SDKErrorCode,
     USER_AGENT,
 )
-from cregis_kit_openplatform.http import (  # noqa: E402
+from cregis_cdk_openplatform.http import (  # noqa: E402
     HttpClient,
     HTTPResponse,
     UrllibTransport,
@@ -221,7 +221,7 @@ class TestHttpRequestBuilding(unittest.TestCase):
         self.assertEqual(call.timeout, 30.0)
         self.assertEqual(call.headers["Content-Type"], "application/json")
         self.assertEqual(call.headers["User-Agent"], USER_AGENT)
-        self.assertEqual(call.headers["X-SDK-Name"], "github.com/cregis-kit/openplatform-python")
+        self.assertEqual(call.headers["X-SDK-Name"], "github.com/cregis-cdk/openplatform-python")
         self.assertEqual(call.headers["X-SDK-Version"], "0.1.0")
         self.assertEqual(call.headers["X-SDK-Language"], "python")
         self.assertEqual(call.json, {"basic": {}, "business": {}})
@@ -338,7 +338,7 @@ class TestUrllibTransportAgainstLocalServer(unittest.TestCase):
         self.assertEqual(result, {"records": [1], "total": 1})
         record = _Handler.recorded[-1]
         self.assertEqual(record["path"], "/openplatform/api/thirdparty/treasury/tasks")
-        self.assertEqual(record["headers"]["x-sdk-name"], "github.com/cregis-kit/openplatform-python")
+        self.assertEqual(record["headers"]["x-sdk-name"], "github.com/cregis-cdk/openplatform-python")
         self.assertEqual(record["headers"]["x-sdk-language"], "python")
         self.assertEqual(record["headers"]["user-agent"], USER_AGENT)
         body = json.loads(record["body"].decode("utf-8"))

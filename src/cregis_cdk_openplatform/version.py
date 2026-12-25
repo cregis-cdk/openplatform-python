@@ -4,7 +4,7 @@ Kept in one place so the ``User-Agent`` and ``X-SDK-*`` request headers stay in
 sync with ``pyproject.toml``.
 """
 
-SDK_NAME = "github.com/cregis-kit/openplatform-python"
+SDK_NAME = "github.com/cregis-cdk/openplatform-python"
 
 SDK_VERSION = "0.1.0"
 

@@ -12,7 +12,7 @@ import hmac  # noqa: E402
 import json  # noqa: E402
 import time  # noqa: E402
 
-from cregis_kit_openplatform import (  # noqa: E402
+from cregis_cdk_openplatform import (  # noqa: E402
     CallbackService,
     SDKError,
     SDKErrorCode,
