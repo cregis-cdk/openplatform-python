@@ -150,7 +150,7 @@ except SDKError as err:
 
 > **请求对象**是普通 `dict`（`TypedDict` 仅作静态类型提示，运行时就是 `dict`）。
 > 字段名与接口 JSON 保持一致（camelCase，如 `unitId`、`coinIds`、`payTo`），方法名与参数使用 snake_case（如 `authorization_id`、`cus_account_id`）。
-> `get_authorization_url` 返回 `{"authorizeUrl": ..., "expiresIn": ...}`（`expiresIn` 单位为秒）；`authorizeId` 由授权页 / Web SDK 返回给前端，请在后端保存为后续的 `authorization_id`。
+> `get_authorization_url` 返回 `{"authorizeUrl": ..., "expiresIn": ...}`（`expiresIn` 单位为秒）；`authorizationId` 由授权页 / Web SDK 返回给前端，请在后端保存为后续的 `authorization_id`。
 
 ---
 
@@ -335,7 +335,7 @@ print(signature)
 ### 约定
 
 - 所有接口均为 `POST`，SDK 自动拼接 `/api/thirdparty/...` 路径；`base_url` 不要带尾部路径。
-- 除 `get_authorization_url` 外，方法的第一个参数均为 `authorization_id`（授权记录 ID，即前端拿到的 `authorizeId`）。
+- 除 `get_authorization_url` 外，方法的第一个参数均为 `authorization_id`（授权记录 ID，即前端拿到的 `authorizationId`）。
 - 返回值为网关响应信封解包后的 `data`；`PaginatedResponse` 形如 `{records, total, current, size, pages?, orders?}`。
 - 请求参数为普通 `dict`（`TypedDict` 仅作静态类型提示），字段名与接口 JSON 一致（camelCase）。
 
@@ -346,7 +346,7 @@ print(signature)
 | `get_authorization_url(params)` | `/api/thirdparty/oauth/authorizeUrl` | Basic | `GetAuthorizationUrlResult` |
 
 - `params`（`GetAuthorizationUrlRequest`，全部可选）可包含 `permissions`（申请权限，如 `["read"]`）、`state`（防 CSRF 状态值）、`callback`（授权完成后的回调通知地址）、`token`（自定义业务 token，用于身份映射）；`redirectUri` 已废弃且不会被发送。
-- 返回 `{"authorizeUrl": ..., "expiresIn": ...}`（`expiresIn` 为秒）。`authorizeId` 由授权页 / Web SDK 返回给前端，请在后端保存为后续的 `authorization_id`。
+- 返回 `{"authorizeUrl": ..., "expiresIn": ...}`（`expiresIn` 为秒）。`authorizationId` 由授权页 / Web SDK 返回给前端，请在后端保存为后续的 `authorization_id`。
 - `oauth/verify` 属于 Custody 回调网关内部接口，SDK 不提供。
 
 ### 商户 / 用户 / Board
@@ -359,7 +359,7 @@ print(signature)
 | `update_board(authorization_id, request)` | `/api/thirdparty/board/update` | Resource | `WCCIPCmdAuditTask` |
 
 - **`register_merchant(request, authorization_id=None)`**：
-  - **不传**（或传空字符串）：使用 Basic 签名，不需要 `authorizeId`；请求必填 `legalName`、`appId`。
+  - **不传**（或传空字符串）：使用 Basic 签名，不需要 `authorizationId`；请求必填 `legalName`、`appId`。
   - **传入**：改用 Resource 签名并在 `basic.authorizationId` 中携带，网关按授权记录解析 `belongToResourceKey`。典型场景：把客户企业金库托管到该企业已开通的 **DEDICATED 企业 TEE 环境**时，只需传入该企业对应的 `authorization_id`；`MerchantRegisterRequest` 中没有 `envMode` / `hostEcode` 字段，也无需（也不能）自行指定，网关会剥离这类字段。
   - 返回 `MerchantRegisterResult`（`ecode` / `vaultCode` / `authorizedId` / `alreadyExists` 等）。
 - `add_user` 请求必填 `email`、`password`，可选 `publicKey`、`ecode`、`role`。

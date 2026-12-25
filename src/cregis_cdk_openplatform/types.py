@@ -236,7 +236,7 @@ class OAuthToken(TypedDict):
 
 
 class AuthorizationResult(TypedDict, total=False):
-    authorizeId: str
+    authorizationId: str
     authorizeUrl: str
     expiresIn: int
 
