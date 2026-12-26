@@ -196,7 +196,7 @@ class HttpClient:
 
         if self._debug:
             logger.debug(
-                "[CregisSDK] -> %s %s body=%s",
+                "[CregisCdkClient] -> %s %s body=%s",
                 method.upper(),
                 url,
                 body.decode("utf-8") if body is not None else None,
@@ -241,7 +241,7 @@ class HttpClient:
 
         if self._debug:
             logger.debug(
-                "[CregisSDK] <- HTTP %s %s",
+                "[CregisCdkClient] <- HTTP %s %s",
                 response.status_code,
                 (response.body or b"")[:2000],
             )

@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(_HERE, "..", "src"))
 sys.path.insert(0, _HERE)
 
 from cregis_cdk_openplatform import (  # noqa: E402
-    CregisSDK,
+    CregisCdkClient,
     SDKConfig,
     SDKError,
     SDKErrorCode,
@@ -80,7 +80,7 @@ class _RecordingTestBase(unittest.TestCase):
 
 class TestConfig(unittest.TestCase):
     def test_constructs_with_sdk_config(self):
-        sdk = CregisSDK(
+        sdk = CregisCdkClient(
             SDKConfig(
                 base_url=TEST_BASE_URL, app_id=TEST_APP_ID, app_secret=TEST_APP_SECRET
             )
@@ -88,7 +88,7 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(sdk.get_config()["base_url"], TEST_BASE_URL)
 
     def test_constructs_with_keyword_args(self):
-        sdk = CregisSDK(
+        sdk = CregisCdkClient(
             base_url=TEST_BASE_URL,
             app_id=TEST_APP_ID,
             app_secret=TEST_APP_SECRET,
@@ -100,7 +100,7 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(cfg["app_id"], TEST_APP_ID)
 
     def test_constructs_with_camel_case_mapping(self):
-        sdk = CregisSDK(
+        sdk = CregisCdkClient(
             {
                 "baseUrl": TEST_BASE_URL,
                 "appId": TEST_APP_ID,
@@ -128,7 +128,7 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(cfg.timeout, 30.0)
 
     def test_constructs_with_mapping_positional(self):
-        sdk = CregisSDK(
+        sdk = CregisCdkClient(
             {
                 "base_url": TEST_BASE_URL,
                 "app_id": TEST_APP_ID,
@@ -139,17 +139,17 @@ class TestConfig(unittest.TestCase):
 
     def test_rejects_missing_base_url(self):
         with self.assertRaises(SDKError) as ctx:
-            CregisSDK(SDKConfig(base_url="", app_id=TEST_APP_ID, app_secret=TEST_APP_SECRET))
+            CregisCdkClient(SDKConfig(base_url="", app_id=TEST_APP_ID, app_secret=TEST_APP_SECRET))
         self.assertEqual(ctx.exception.code, SDKErrorCode.CONFIG_MISSING_BASE_URL)
 
     def test_rejects_missing_app_id(self):
         with self.assertRaises(SDKError) as ctx:
-            CregisSDK(SDKConfig(base_url=TEST_BASE_URL, app_id="", app_secret=TEST_APP_SECRET))
+            CregisCdkClient(SDKConfig(base_url=TEST_BASE_URL, app_id="", app_secret=TEST_APP_SECRET))
         self.assertEqual(ctx.exception.code, SDKErrorCode.CONFIG_MISSING_APP_ID)
 
     def test_rejects_non_uuid_app_id(self):
         with self.assertRaises(SDKError) as ctx:
-            CregisSDK(
+            CregisCdkClient(
                 SDKConfig(
                     base_url=TEST_BASE_URL,
                     app_id="not-a-uuid",
@@ -160,7 +160,7 @@ class TestConfig(unittest.TestCase):
 
     def test_rejects_missing_app_secret(self):
         with self.assertRaises(SDKError) as ctx:
-            CregisSDK(SDKConfig(base_url=TEST_BASE_URL, app_id=TEST_APP_ID, app_secret=""))
+            CregisCdkClient(SDKConfig(base_url=TEST_BASE_URL, app_id=TEST_APP_ID, app_secret=""))
         self.assertEqual(ctx.exception.code, SDKErrorCode.CONFIG_MISSING_APP_SECRET)
 
     def test_get_config_never_exposes_secret(self):
@@ -189,7 +189,7 @@ class TestConfig(unittest.TestCase):
         cfg = SDKConfig(
             base_url=TEST_BASE_URL, app_id=TEST_APP_ID, app_secret=TEST_APP_SECRET
         )
-        sdk = CregisSDK(cfg, http_client=HttpClient(cfg, transport=transport))
+        sdk = CregisCdkClient(cfg, http_client=HttpClient(cfg, transport=transport))
         self.assertEqual(sdk.list_treasury_units(RAK), {"id": 2})
 
 

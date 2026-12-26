@@ -8,7 +8,7 @@ user / board management, transaction queries and callback verification.
 from __future__ import annotations
 
 from .callback import CallbackService
-from .client import CregisSDK
+from .client import CregisCdkClient, CregisSDK
 from .config import (
     DEFAULT_CALLBACK_TOLERANCE_MS,
     DEFAULT_TIMEOUT_SECONDS,
@@ -60,6 +60,7 @@ CustodyErrorDetail = CustodyErrorInfo
 __version__ = SDK_VERSION
 
 __all__ = [
+    "CregisCdkClient",
     "CregisSDK",
     "SDKConfig",
     "validate_config",

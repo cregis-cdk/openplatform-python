@@ -91,14 +91,14 @@ def _to_business(value: Any) -> Dict[str, Any]:
     )
 
 
-class CregisSDK:
+class CregisCdkClient:
     """Cregis Custody OpenPlatform SDK client.
 
     Can be constructed from an :class:`SDKConfig`, a mapping, or keyword args::
 
-        sdk = CregisSDK(SDKConfig(base_url=..., app_id=..., app_secret=...))
-        sdk = CregisSDK({"baseUrl": ..., "appId": ..., "appSecret": ...})
-        sdk = CregisSDK(base_url=..., app_id=..., app_secret=..., timeout=30)
+        sdk = CregisCdkClient(SDKConfig(base_url=..., app_id=..., app_secret=...))
+        sdk = CregisCdkClient({"baseUrl": ..., "appId": ..., "appSecret": ...})
+        sdk = CregisCdkClient(base_url=..., app_id=..., app_secret=..., timeout=30)
 
     A custom :class:`~cregis_cdk_openplatform.http.Transport` may be injected
     via ``transport=`` for tests or proxies.
@@ -636,7 +636,7 @@ class CregisSDK:
             )
         if self._config.debug:
             logger.debug(
-                "[CregisSDK] Callback verified: event=%s timestamp=%s",
+                "[CregisCdkClient] Callback verified: event=%s timestamp=%s",
                 event,
                 timestamp,
             )
@@ -701,4 +701,7 @@ async def _await_result(awaitable: Any) -> Any:
     return await awaitable
 
 
-__all__ = ["CregisSDK"]
+# Deprecated alias kept for backward compatibility.
+CregisSDK = CregisCdkClient
+
+__all__ = ["CregisCdkClient", "CregisSDK"]

@@ -117,7 +117,7 @@ pip install .
 发行包名 `cregis-cdk-openplatform`，导入模块名 `cregis_cdk_openplatform`：
 
 ```python
-from cregis_cdk_openplatform import CregisSDK
+from cregis_cdk_openplatform import CregisCdkClient
 ```
 
 ---
@@ -127,9 +127,9 @@ from cregis_cdk_openplatform import CregisSDK
 完整流程：客户端初始化 → 获取授权 URL → 查询财务单元账户 → 发起出金 → 提交审批。
 
 ```python
-from cregis_cdk_openplatform import CregisSDK, SDKError
+from cregis_cdk_openplatform import CregisCdkClient, SDKError
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",       # SIT
     app_id="550e8400-e29b-41d4-a716-446655440000",              # 必须是 UUID
     app_secret="your-app-secret",
@@ -182,27 +182,27 @@ except SDKError as err:
 
 ### 构造函数与配置项
 
-`CregisSDK` 支持三种构造方式，任选其一：
+`CregisCdkClient` 支持三种构造方式，任选其一：
 
 ```python
-from cregis_cdk_openplatform import CregisSDK, SDKConfig
+from cregis_cdk_openplatform import CregisCdkClient, SDKConfig
 
 # 1) SDKConfig 对象
-sdk = CregisSDK(SDKConfig(
+sdk = CregisCdkClient(SDKConfig(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
 ))
 
 # 2) 映射（snake_case 或 camelCase key 均可，未知 key 忽略）
-sdk = CregisSDK({
+sdk = CregisCdkClient({
     "baseUrl": "https://custody-sit.cregis.ae/openplatform",
     "appId": "550e8400-e29b-41d4-a716-446655440000",
     "appSecret": "your-app-secret",
 })
 
 # 3) 关键字参数
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
@@ -222,7 +222,7 @@ sdk = CregisSDK(
 | `debug` | `bool` | 否 | `False` | 输出请求 / 回调验签调试日志（`logging` logger `cregis_cdk_openplatform`） |
 | `callback_timestamp_tolerance_ms` | `int` | 否 | `300000`（5 分钟） | 回调 `X-Timestamp` 允许的时钟偏差（毫秒）；设为 `0` 关闭重放窗口校验 |
 
-`CregisSDK` 额外接受两个可选构造参数（仅关键字）：
+`CregisCdkClient` 额外接受两个可选构造参数（仅关键字）：
 
 | 参数 | 类型 | 说明 |
 |------|------|------|
@@ -242,7 +242,7 @@ sdk.get_config()  # => {"base_url": ..., "app_id": ..., "timeout": ..., "debug":
 ### 注入自定义 Transport
 
 ```python
-from cregis_cdk_openplatform import CregisSDK, UrllibTransport
+from cregis_cdk_openplatform import CregisCdkClient, UrllibTransport
 from cregis_cdk_openplatform.http import HTTPResponse
 
 class MyTransport:
@@ -250,7 +250,7 @@ class MyTransport:
         # 自定义发送逻辑
         return HTTPResponse(status_code=200, body=b'{"code":0,"message":"ok","data":{}}')
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
@@ -513,12 +513,12 @@ for activity in page["records"]:
 ```python
 import time
 
-from cregis_cdk_openplatform import CallbackService, CregisSDK, SDKError, SDKErrorCode
+from cregis_cdk_openplatform import CallbackService, CregisCdkClient, SDKError, SDKErrorCode
 
 APP_ID = "550e8400-e29b-41d4-a716-446655440000"
 APP_SECRET = "your-app-secret"
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id=APP_ID,
     app_secret=APP_SECRET,
@@ -638,14 +638,14 @@ ok = service.verify_signature(
 
 ```python
 from cregis_cdk_openplatform import (
-    CregisSDK,
+    CregisCdkClient,
     SDKError,
     SDKErrorCode,
     is_custody_error,
     is_retryable_error,
 )
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
@@ -740,9 +740,9 @@ except SDKError as err:
 ```python
 from typing import cast
 
-from cregis_cdk_openplatform import CregisSDK, CreatePayoutRequest, WCCIPCmdAuditTask
+from cregis_cdk_openplatform import CregisCdkClient, CreatePayoutRequest, WCCIPCmdAuditTask
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",

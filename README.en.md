@@ -117,7 +117,7 @@ pip install .
 Distribution package name `cregis-cdk-openplatform`, import module name `cregis_cdk_openplatform`:
 
 ```python
-from cregis_cdk_openplatform import CregisSDK
+from cregis_cdk_openplatform import CregisCdkClient
 ```
 
 ---
@@ -127,9 +127,9 @@ from cregis_cdk_openplatform import CregisSDK
 Full flow: initialize the client → get the authorization URL → list treasury unit accounts → initiate a payout → submit approval.
 
 ```python
-from cregis_cdk_openplatform import CregisSDK, SDKError
+from cregis_cdk_openplatform import CregisCdkClient, SDKError
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",       # SIT
     app_id="550e8400-e29b-41d4-a716-446655440000",              # must be a UUID
     app_secret="your-app-secret",
@@ -182,27 +182,27 @@ except SDKError as err:
 
 ### Constructor and Configuration Options
 
-`CregisSDK` supports three construction styles; use any one of them:
+`CregisCdkClient` supports three construction styles; use any one of them:
 
 ```python
-from cregis_cdk_openplatform import CregisSDK, SDKConfig
+from cregis_cdk_openplatform import CregisCdkClient, SDKConfig
 
 # 1) SDKConfig object
-sdk = CregisSDK(SDKConfig(
+sdk = CregisCdkClient(SDKConfig(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
 ))
 
 # 2) Mapping (snake_case or camelCase keys both work; unknown keys are ignored)
-sdk = CregisSDK({
+sdk = CregisCdkClient({
     "baseUrl": "https://custody-sit.cregis.ae/openplatform",
     "appId": "550e8400-e29b-41d4-a716-446655440000",
     "appSecret": "your-app-secret",
 })
 
 # 3) Keyword arguments
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
@@ -222,7 +222,7 @@ sdk = CregisSDK(
 | `debug` | `bool` | No | `False` | Output request / callback verification debug logs (`logging` logger `cregis_cdk_openplatform`) |
 | `callback_timestamp_tolerance_ms` | `int` | No | `300000` (5 minutes) | Allowed clock skew for callback `X-Timestamp` (milliseconds); set to `0` to disable replay window checking |
 
-`CregisSDK` additionally accepts two optional constructor parameters (keyword-only):
+`CregisCdkClient` additionally accepts two optional constructor parameters (keyword-only):
 
 | Parameter | Type | Description |
 |------|------|------|
@@ -242,7 +242,7 @@ Neither `get_config()` nor `repr(SDKConfig)` exposes `app_secret`. `sdk.http` re
 ### Injecting a Custom Transport
 
 ```python
-from cregis_cdk_openplatform import CregisSDK, UrllibTransport
+from cregis_cdk_openplatform import CregisCdkClient, UrllibTransport
 from cregis_cdk_openplatform.http import HTTPResponse
 
 class MyTransport:
@@ -250,7 +250,7 @@ class MyTransport:
         # custom sending logic
         return HTTPResponse(status_code=200, body=b'{"code":0,"message":"ok","data":{}}')
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
@@ -513,12 +513,12 @@ Callback metadata is in the request headers (`headers` is case-insensitive); bus
 ```python
 import time
 
-from cregis_cdk_openplatform import CallbackService, CregisSDK, SDKError, SDKErrorCode
+from cregis_cdk_openplatform import CallbackService, CregisCdkClient, SDKError, SDKErrorCode
 
 APP_ID = "550e8400-e29b-41d4-a716-446655440000"
 APP_SECRET = "your-app-secret"
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id=APP_ID,
     app_secret=APP_SECRET,
@@ -638,14 +638,14 @@ All failed calls raise `SDKError`.
 
 ```python
 from cregis_cdk_openplatform import (
-    CregisSDK,
+    CregisCdkClient,
     SDKError,
     SDKErrorCode,
     is_custody_error,
     is_retryable_error,
 )
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",
@@ -740,9 +740,9 @@ Type definitions live in `cregis_cdk_openplatform.types` and are exported at the
 ```python
 from typing import cast
 
-from cregis_cdk_openplatform import CregisSDK, CreatePayoutRequest, WCCIPCmdAuditTask
+from cregis_cdk_openplatform import CregisCdkClient, CreatePayoutRequest, WCCIPCmdAuditTask
 
-sdk = CregisSDK(
+sdk = CregisCdkClient(
     base_url="https://custody-sit.cregis.ae/openplatform",
     app_id="550e8400-e29b-41d4-a716-446655440000",
     app_secret="your-app-secret",

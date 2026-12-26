@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
-from cregis_cdk_openplatform import CregisSDK
+from cregis_cdk_openplatform import CregisCdkClient
 from cregis_cdk_openplatform.http import HTTPResponse
 
 TEST_APP_ID = "00000000-0000-4000-8000-000000000000"
@@ -91,11 +91,11 @@ class FakeTransport:
         return self.calls[-1]
 
 
-def make_sdk(transport: Optional[FakeTransport] = None, **overrides: Any) -> CregisSDK:
+def make_sdk(transport: Optional[FakeTransport] = None, **overrides: Any) -> CregisCdkClient:
     kwargs: Dict[str, Any] = {
         "base_url": TEST_BASE_URL,
         "app_id": TEST_APP_ID,
         "app_secret": TEST_APP_SECRET,
     }
     kwargs.update(overrides)
-    return CregisSDK(transport=transport, **kwargs)
+    return CregisCdkClient(transport=transport, **kwargs)
