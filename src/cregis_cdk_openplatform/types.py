@@ -235,12 +235,6 @@ class OAuthToken(TypedDict):
     tokenType: str
 
 
-class AuthorizationResult(TypedDict, total=False):
-    authorizationId: str
-    authorizeUrl: str
-    expiresIn: int
-
-
 class GetAuthorizationUrlRequest(TypedDict, total=False):
     permissions: List[str]
     state: str
@@ -1050,7 +1044,6 @@ __all__ = [
     "ConsoleUserState",
     "CallbackEventType",
     "OAuthToken",
-    "AuthorizationResult",
     "GetAuthorizationUrlRequest",
     "GetAuthorizationUrlResult",
     "CoinInfo",
