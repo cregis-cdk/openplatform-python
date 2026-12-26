@@ -365,6 +365,8 @@ Full export list: `md5`, `generate_nonce`, `get_timestamp`, `is_valid_uuid`, `is
 
 ### OAuth Authorization
 
+> The authorization page language is carried by the returned `authorizeUrl`: the gateway writes a `language` parameter based on the request language (`Accept-Language`, `zh` / `en`), and the authorization page follows it automatically — no extra parameter is needed.
+
 | Method | Endpoint | Signature | Returns |
 |------|------|------|------|
 | `get_authorization_url(params)` | `/api/thirdparty/oauth/authorizeUrl` | Basic | `GetAuthorizationUrlResult` |
