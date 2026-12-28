@@ -370,7 +370,7 @@ class TestTreasuryUnitEndpoints(_RecordingTestBase):
 
 class TestMerchantUserBoardEndpoints(_RecordingTestBase):
     def test_register_merchant_without_authorization_uses_basic_signature(self):
-        req = {"legalName": "Acme", "appId": TEST_APP_ID}
+        req = {"legalName": "Acme"}
         self.sdk.register_merchant(req)
         call, body = self.last_request()
         self.assertEqual(call.url, TEST_BASE_URL + "/api/thirdparty/merchant/register")
@@ -378,20 +378,20 @@ class TestMerchantUserBoardEndpoints(_RecordingTestBase):
         self.assert_basic_signature(body)
 
     def test_register_merchant_with_authorization_id_uses_resource_signature(self):
-        req = {"legalName": "Acme", "appId": TEST_APP_ID}
+        req = {"legalName": "Acme"}
         self.sdk.register_merchant(req, RAK)
         _, body = self.last_request()
         self.assertEqual(body["business"], req)
         self.assert_resource_signature(body)
 
     def test_register_merchant_accepts_keyword_authorization_id(self):
-        req = {"legalName": "Acme", "appId": TEST_APP_ID}
+        req = {"legalName": "Acme"}
         self.sdk.register_merchant(req, authorization_id=RAK)
         _, body = self.last_request()
         self.assert_resource_signature(body)
 
     def test_register_merchant_ignores_empty_authorization_id(self):
-        self.sdk.register_merchant({"legalName": "Acme", "appId": TEST_APP_ID}, "")
+        self.sdk.register_merchant({"legalName": "Acme"}, "")
         _, body = self.last_request()
         self.assert_basic_signature(body)
 

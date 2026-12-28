@@ -823,7 +823,6 @@ class OwnerUser(OwnerUserRequired, total=False):
 
 class MerchantRegisterRequestRequired(TypedDict):
     legalName: str
-    appId: str
 
 
 class MerchantRegisterRequest(MerchantRegisterRequestRequired, total=False):

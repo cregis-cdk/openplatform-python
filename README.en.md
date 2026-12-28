@@ -385,7 +385,7 @@ Full export list: `md5`, `generate_nonce`, `get_timestamp`, `is_valid_uuid`, `is
 | `update_board(authorization_id, request)` | `/api/thirdparty/board/update` | Resource | `WCCIPCmdAuditTask` |
 
 - **`register_merchant(request, authorization_id=None)`**:
-  - **Not passed** (or passed as an empty string): uses Basic signing and requires no `authorizationId`; the request requires `legalName`, `appId`.
+  - **Not passed** (or passed as an empty string): uses Basic signing and requires no `authorizationId`; the request requires `legalName` (`appId` is injected by the gateway from `basic.appId`, no need to pass it).
   - **Passed**: switches to Resource signing and carries it in `basic.authorizationId`; the gateway determines the ownership from the authorization record. Typical scenario: to host a customer enterprise's vault in that enterprise's **DEDICATED enterprise TEE environment**, just pass the `authorization_id` corresponding to that enterprise.
   - Returns `MerchantRegisterResult` (`ecode` / `vaultCode` / `authorizedId` / `alreadyExists`, etc.).
 - The `add_user` request requires `email`, `password`; optional `publicKey`, `ecode`, `role`.

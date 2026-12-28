@@ -385,7 +385,7 @@ print(signature)
 | `update_board(authorization_id, request)` | `/api/thirdparty/board/update` | Resource | `WCCIPCmdAuditTask` |
 
 - **`register_merchant(request, authorization_id=None)`**：
-  - **不传**（或传空字符串）：使用 Basic 签名，不需要 `authorizationId`；请求必填 `legalName`、`appId`。
+  - **不传**（或传空字符串）：使用 Basic 签名，不需要 `authorizationId`；请求必填 `legalName`（`appId` 由网关按 `basic.appId` 自动注入，无需传递）。
   - **传入**：改用 Resource 签名并在 `basic.authorizationId` 中携带，由网关按授权记录确定归属。典型场景：把客户企业金库托管到该企业已开通的 **DEDICATED 企业 TEE 环境**时，只需传入该企业对应的 `authorization_id`。
   - 返回 `MerchantRegisterResult`（`ecode` / `vaultCode` / `authorizedId` / `alreadyExists` 等）。
 - `add_user` 请求必填 `email`、`password`，可选 `publicKey`、`ecode`、`role`。
