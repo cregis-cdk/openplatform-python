@@ -6,7 +6,7 @@ sync with ``pyproject.toml``.
 
 SDK_NAME = "github.com/cregis-cdk/openplatform-python"
 
-SDK_VERSION = "0.1.0"
+SDK_VERSION = "0.1.1"
 
 SDK_LANGUAGE = "python"
 

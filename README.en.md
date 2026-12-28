@@ -23,7 +23,7 @@
 
 ## Introduction
 
-The official Python SDK (server-side) for Cregis Custody OpenPlatform. The distribution package is `cregis-cdk-openplatform`, the import module is `cregis_cdk_openplatform`, and the current version is `0.1.0`. It covers all 26 business endpoints for **OAuth authorization, merchant / user / Board, Treasury Unit, address management, coins / fund control / whitelist, payout and pooling, task approval, transaction record queries, and callback signature verification**.
+The official Python SDK (server-side) for Cregis Custody OpenPlatform. The distribution package is `cregis-cdk-openplatform`, the import module is `cregis_cdk_openplatform`, and the current version is `0.1.1`. It covers all 26 business endpoints for **OAuth authorization, merchant / user / Board, Treasury Unit, address management, coins / fund control / whitelist, payout and pooling, task approval, transaction record queries, and callback signature verification**.
 
 - **Zero runtime dependencies**: uses only the Python standard library (`urllib.request`, `hashlib`, `hmac`, `json`, `secrets`)
 - **Synchronous HTTP**: built on the standard library `urllib.request` (zero dependencies); callback verification additionally provides `on_callback_async`
@@ -310,9 +310,9 @@ The SDK automatically attaches the following request headers:
 |--------|----|
 | `Content-Type` | `application/json` |
 | `Accept` | `application/json` |
-| `User-Agent` | `github.com/cregis-cdk/openplatform-python/0.1.0 (python)` |
+| `User-Agent` | `github.com/cregis-cdk/openplatform-python/0.1.1 (python)` |
 | `X-SDK-Name` | `github.com/cregis-cdk/openplatform-python` |
-| `X-SDK-Version` | `0.1.0` |
+| `X-SDK-Version` | `0.1.1` |
 | `X-SDK-Language` | `python` |
 
 Corresponding exported constants: `SDK_NAME`, `SDK_VERSION`, `SDK_LANGUAGE`, `USER_AGENT`.

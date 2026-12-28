@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cregis-cdk-openplatform"
-version = "0.1.0"
+version = "0.1.1"
 description = "Cregis Custody OpenPlatform official Python SDK (server side): signing, HTTP, error model, callback verification and all business endpoints."
 readme = "README.md"
 requires-python = ">=3.9"

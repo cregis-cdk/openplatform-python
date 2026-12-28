@@ -222,7 +222,7 @@ class TestHttpRequestBuilding(unittest.TestCase):
         self.assertEqual(call.headers["Content-Type"], "application/json")
         self.assertEqual(call.headers["User-Agent"], USER_AGENT)
         self.assertEqual(call.headers["X-SDK-Name"], "github.com/cregis-cdk/openplatform-python")
-        self.assertEqual(call.headers["X-SDK-Version"], "0.1.0")
+        self.assertEqual(call.headers["X-SDK-Version"], "0.1.1")
         self.assertEqual(call.headers["X-SDK-Language"], "python")
         self.assertEqual(call.json, {"basic": {}, "business": {}})
 

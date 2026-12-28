@@ -23,7 +23,7 @@
 
 ## 简介
 
-Cregis Custody OpenPlatform 的官方 Python SDK（服务端），发行包 `cregis-cdk-openplatform`，导入模块 `cregis_cdk_openplatform`，当前版本 `0.1.0`。覆盖 **OAuth 授权、商户 / 用户 / Board、财务单元（Treasury Unit）、地址管理、币种 / 资金控制 / 白名单、出金与归集、任务审批、交易记录查询、回调验签** 全部 26 个业务接口。
+Cregis Custody OpenPlatform 的官方 Python SDK（服务端），发行包 `cregis-cdk-openplatform`，导入模块 `cregis_cdk_openplatform`，当前版本 `0.1.1`。覆盖 **OAuth 授权、商户 / 用户 / Board、财务单元（Treasury Unit）、地址管理、币种 / 资金控制 / 白名单、出金与归集、任务审批、交易记录查询、回调验签** 全部 26 个业务接口。
 
 - **零运行时依赖**：仅使用 Python 标准库（`urllib.request`、`hashlib`、`hmac`、`json`、`secrets`）
 - **同步 HTTP**：基于标准库 `urllib.request`（零依赖）；回调验签另提供 `on_callback_async`
@@ -310,9 +310,9 @@ SDK 自动附带以下请求头：
 |--------|----|
 | `Content-Type` | `application/json` |
 | `Accept` | `application/json` |
-| `User-Agent` | `github.com/cregis-cdk/openplatform-python/0.1.0 (python)` |
+| `User-Agent` | `github.com/cregis-cdk/openplatform-python/0.1.1 (python)` |
 | `X-SDK-Name` | `github.com/cregis-cdk/openplatform-python` |
-| `X-SDK-Version` | `0.1.0` |
+| `X-SDK-Version` | `0.1.1` |
 | `X-SDK-Language` | `python` |
 
 对应导出常量：`SDK_NAME`、`SDK_VERSION`、`SDK_LANGUAGE`、`USER_AGENT`。
